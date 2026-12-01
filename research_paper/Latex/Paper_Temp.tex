@@ -31,7 +31,7 @@
 \maketitle
 
 \begin{abstract}
-Four families of diagnostics are used to claim that a sequence model has, or lacks, a world model: next token
+We study diagnostic testing of neural sequence models. Four families of diagnostics are used to claim that a sequence model has, or lacks, a world model: next token
 validity, state equivalence, inductive bias probes and representation probing. Each has been applied to different
 models, so their conflicting verdicts cannot be compared. We run all four on two controlled zoos of 81 models each,
 Othello and Manhattan navigation (three architectures, three scales, three training distributions, three seeds),
@@ -66,8 +66,8 @@ We take the measurement view of Jacobs and Wallach~\cite{jacobs2021measurement}:
 unobservable construct, and each diagnostic is one operationalization of it. Two questions then follow directly.
 Do the operationalizations agree when they are applied to the same models (convergent validity)? And does any of
 them predict an outcome it should predict, namely failure when the situation shifts but the rules do not
-(predictive validity)? We propose no new diagnostic. We measure whether the existing ones agree, and which one can
-be trusted.
+(predictive validity)? We propose no new diagnostic: this is a study of diagnostic testing of neural sequence
+models, which measures whether the existing diagnostics agree and which one can be trusted.
 
 To answer these questions we built WM-Concord, an open benchmark that runs four diagnostic families through one
 interface on two controlled zoos of models, Othello and city navigation, whose domains are deterministic finite
@@ -156,9 +156,7 @@ configurations, and disagreement is judged against the spread between seeds.
 
 Every domain is defined by a deterministic finite automaton, so the true state is known after every token, and
 every domain emits the same triple: the token sequence, the true state, and the set of legal next tokens. Othello and
-navigation use the same code. A third domain, a small program interpreter held out to test whether the findings
-generalize (H4), was preregistered and later dropped (Amendment 7, Section~\ref{sec:analysis}); no interpreter
-model was built.
+navigation use the same code.
 
 \subsection{Othello}
 \textbf{The game.} Othello is played on an $8\times8$ board by two players. A move places a disc so that at least
@@ -368,7 +366,7 @@ preregistered result.
     Nov 10 & \texttt{prereg-v1.5} & navigation domain, before any navigation model is trained \\
     Nov 22 & \texttt{prereg-v1.6}, \texttt{maps-fragility-v1} & navigation cutoff moved to Nov 24, pilot rule outcome, secondary D4 number; fragility suite frozen \\
     Nov 22 to 24 & (scoring) & all 81 navigation models scored \\
-    Nov 24 & \texttt{prereg-v1.7} & interpreter domain and H4 dropped \\
+    Nov 24 & \texttt{prereg-v1.7} & interpreter domain and H4 dropped (decided Nov 20) \\
     \bottomrule
     \end{tabular}
 \end{table}
@@ -400,10 +398,7 @@ squares regression of the outcome on D1, the diagnostic, architecture and scale.
 its partial correlation interval excludes 0, and is the \emph{best predictor} if it is the strongest and the
 interval of each difference to the other two excludes 0.
 
-\textbf{H4, generalization.} H4 was preregistered as a test on a held out program interpreter after H1 to H3 were
-fixed on Othello and navigation. The interpreter domain and H4 were dropped on November 20 (Amendment 7, tag
-\texttt{prereg-v1.7}) before any interpreter model was built, so H4 is not tested, and the two domains are reported
-side by side without a generalization rule.
+\textbf{H4, generalization.} H4, a test on a held out program interpreter, was preregistered and then dropped with that domain before any interpreter model was built (decided November 20, recorded in Amendment 7 and tagged \texttt{prereg-v1.7} on November 24), so it is not tested.
 
 \subsection{Navigation protocol}
 \label{sec:navmethod}
@@ -1020,7 +1015,7 @@ world model diagnostics should therefore report predictive validity within train
 them.
 
 \textbf{Limitations.} The 81 models are 27 configurations, so intervals are honest but wide, and within distribution
-analyses rest on nine configurations each. H4 was preregistered and is not tested: the interpreter domain was dropped (Amendment 7). The navigation cutoff was
+analyses rest on nine configurations each. The navigation cutoff was
 moved from November 22 to November 24 by Amendment 6, before any navigation zoo model was scored. On navigation the
 primary D4 score is negative for every transformer, because its control task is easier to read than the current
 intersection, so the D4 results depend on the selectivity definition; the preregistered secondary number is
@@ -1077,7 +1072,7 @@ remaining disagreement is not systematic (H2), and the representation probe's ad
 between training distributions (H3). On navigation (78 admitted models) they agree less from the start, the
 remaining disagreement depends on architecture through the probe's selectivity score, and the one diagnostic that
 adds to the legal rate, state equivalence, does so only between training distributions, as a control written before
-any navigation score shows. H4 was preregistered and not tested. Any new world model diagnostic can be added
+any navigation score shows. Any new world model diagnostic can be added
 through the common interface and judged against these four on identical ground truth.
 
 \section*{Code and Data Availability}
