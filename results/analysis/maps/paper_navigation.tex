@@ -1,0 +1,177 @@
+% Written by src/analysis/results_maps_report.py from results/analysis/maps/summary.json, model_table.csv and
+% the training records. Every number is read from those files; rerun the script instead of editing numbers.
+
+\textbf{Zoo.} All 81 navigation models were trained; 78 were admitted, and the three
+seeds of the small LSTM on random walks fall just below the 0.50 rule (0.480, 0.478, 0.480; scored and reported, left out of H1
+to H3). Every model has every preregistered result (D1 to D4, the frozen fragility suite and the whole route
+measure), and no run failed, so all three architectures are complete at the cutoff of November 24, 2026
+(Amendment 6). Competence of the admitted models ranges from 0.817 to 0.993 (mean 0.944), well above Othello, and rises with scale in every family
+(Table~\ref{tab:navtraining}).
+
+\begin{table*}[t]
+    \centering
+    \caption{Navigation training results, mean over 3 seeds. Competence is the legal rate on 1,000 validation
+    routes of the model's own distribution.}
+    \label{tab:navtraining}
+    \footnotesize
+    \begin{tabular}{llrrrrrrr}
+    \toprule
+    & & & \multicolumn{3}{c}{Final training loss} & \multicolumn{3}{c}{Competence (validation legal rate)} \\
+    \cmidrule(lr){4-6}\cmidrule(lr){7-9}
+    Architecture & Scale & Parameters & shortest & noisy & random & shortest & noisy & random \\
+    \midrule
+    Transformer & small & 1.99M & 0.507 & 0.503 & 1.440 & 0.948 & 0.954 & 0.875 \\
+    Transformer & medium & 7.12M & 0.269 & 0.315 & 1.290 & 0.976 & 0.980 & 0.913 \\
+    Transformer & large & 29.97M & 0.077 & 0.141 & 1.033 & 0.990 & 0.992 & 0.951 \\
+    LSTM & small & 1.71M & 0.560 & 0.572 & 1.946 & 0.945 & 0.948 & 0.479 \\
+    LSTM & medium & 5.51M & 0.578 & 0.715 & 1.527 & 0.931 & 0.895 & 0.838 \\
+    LSTM & large & 21.51M & 0.478 & 0.494 & 1.442 & 0.943 & 0.948 & 0.869 \\
+    Mamba & small & 1.65M & 0.421 & 0.411 & 1.359 & 0.966 & 0.969 & 0.896 \\
+    Mamba & medium & 4.98M & 0.223 & 0.255 & 1.211 & 0.981 & 0.984 & 0.925 \\
+    Mamba & large & 18.27M & 0.078 & 0.137 & 1.013 & 0.991 & 0.992 & 0.954 \\
+    \bottomrule
+    \end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+    \centering
+    \caption{Navigation diagnostic scores, means over the admitted models of each architecture and scale. D4 is
+    the primary score (probe selectivity); D4 secondary is the Amendment 6 number (probe accuracy minus the larger
+    baseline). Causal: models labelled decodable and causal.}
+    \label{tab:navdescriptives}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{llrrrrrrrrr}
+    \toprule
+    Architecture & Scale & Competence & D1 & D2 & D3 & D4 & D4 sec. & Rel.\ fragility & Free play & Causal \\
+    \midrule
+    Transformer & small & 0.926 & 0.923 & 0.654 & 0.018 & $-0.853$ & 0.058 & 0.197 & 0.007 & 0 of 9 \\
+    Transformer & medium & 0.957 & 0.955 & 0.718 & 0.045 & $-0.756$ & 0.177 & 0.221 & 0.011 & 0 of 9 \\
+    Transformer & large & 0.977 & 0.978 & 0.763 & 0.089 & $-0.545$ & 0.411 & 0.166 & 0.186 & 0 of 9 \\
+    LSTM & small & 0.947 & 0.947 & 0.661 & 0.011 & 0.033 & 0.152 & 0.142 & 0.021 & 0 of 6 \\
+    LSTM & medium & 0.888 & 0.885 & 0.644 & 0.001 & 0.004 & 0.119 & 0.117 & 0.011 & 0 of 9 \\
+    LSTM & large & 0.920 & 0.917 & 0.664 & 0.017 & 0.074 & 0.208 & 0.151 & 0.010 & 0 of 9 \\
+    Mamba & small & 0.944 & 0.943 & 0.686 & $-0.002$ & 0.069 & 0.166 & 0.172 & 0.015 & 3 of 9 \\
+    Mamba & medium & 0.964 & 0.963 & 0.738 & 0.047 & 0.149 & 0.277 & 0.185 & 0.017 & 5 of 9 \\
+    Mamba & large & 0.979 & 0.980 & 0.764 & 0.100 & 0.300 & 0.434 & 0.156 & 0.169 & 4 of 9 \\
+    \bottomrule
+    \end{tabular}
+\end{table*}
+
+\textbf{Inside each diagnostic.} D1 is again almost the same quantity as competence (tau 0.971). D3 is small (mean 0.037, at most
+0.163) and rises with its shortcut agreement (Spearman 0.408 [0.124, 0.622]). The primary D4 score is negative for
+transformers (mean $-0.718$), close to 0 for LSTMs (0.037) and small for Mamba (0.173): for transformers the control task (the token
+just read and the turns so far) is easier to read than the current intersection, as the pilots showed. The
+secondary D4 number fixed before scoring (Amendment 6) is positive for every family (Transformer 0.215, LSTM 0.161, Mamba 0.293). Of the 78
+models, 58 are not decodable, 8 decodable but not causal and 12 decodable and causal, all of them Mamba models. Free play is
+hard for every zoo model: on average only 0.051 of the drives have no illegal top
+token, against 0.951 to 0.999 for the released anchors.
+
+\textbf{Concordance (H1).} The diagnostics agree much less than on Othello (Table~\ref{tab:navh1}). W is 0.544 [0.391, 0.683]
+raw and 0.348 [0.219, 0.428] on ranks with competence removed. Tau with competence is 0.971 for D1, 0.295 for D2, 0.596 for D3, 0.246 for D4, so the controlled D1
+pairs are again not interpretable, and every pair among D2, D3 and D4 disagrees, raw and controlled. On the 64
+models with competence of at least 0.90, W is 0.501 raw and 0.356 controlled, with the same categories except D1 with D2.
+
+\begin{table*}[t]
+    \centering
+    \caption{Navigation H1 on 78 admitted models. Not interpretable: tau(D1, competence) is above 0.90.}
+    \label{tab:navh1}
+    \footnotesize
+    \begin{tabular}{lrlrl}
+    \toprule
+    Pair & Kendall tau & Raw & Partial tau given competence & Controlled \\
+    \midrule
+    D1, D2 & 0.310 [0.103, 0.521] & partial & 0.103 [0.020, 0.187] & not interpretable \\
+    D1, D3 & 0.597 [0.363, 0.744] & agree & 0.099 [$-0.005$, 0.244] & not interpretable \\
+    D1, D4 & 0.256 [0.020, 0.494] & disagree & 0.072 [$-0.048$, 0.182] & not interpretable \\
+    D2, D3 & 0.289 [0.101, 0.452] & disagree & 0.148 [$-0.017$, 0.311] & disagree \\
+    D2, D4 & 0.209 [$-0.082$, 0.457] & disagree & 0.148 [$-0.129$, 0.396] & disagree \\
+    D3, D4 & 0.100 [$-0.184$, 0.361] & disagree & $-0.061$ [$-0.240$, 0.116] & disagree \\
+    \midrule
+    Kendall W & 0.544 [0.391, 0.683] & & 0.348 [0.219, 0.428] & on residual ranks \\
+    \bottomrule
+    \end{tabular}
+\end{table*}
+
+\textbf{Disagreement (H2).} The mean disagreement is 0.182 against a seed noise floor of 0.023, and it is
+systematic by architecture ($F$ 7.76, Holm $p$ 0.003, effect 0.060): transformers are ranked least consistently (0.221, against 0.161 and 0.162). Scale (Holm $p$ 0.222) and training
+data (Holm $p$ 0.091) are not. With the secondary D4 number in place of the primary (the
+Amendment 6 sensitivity analysis), architecture is no longer significant (Holm $p$ 0.787) and training data is (Holm $p$ $<0.001$, effect 0.088),
+so the architecture effect comes from the negative primary D4 scores of the transformers.
+
+\textbf{Predictive validity (H3).} Relative fragility has mean 0.168, standard deviation 0.119 and range $-0.006$ to 0.349; it is
+almost entirely a matter of training data (mean 0.262 for shortest paths, 0.216 for noisy shortest paths, 0.010 for random walks).
+Unlike on Othello, D1 alone correlates with it (Spearman 0.637 [0.311, 0.808]): the more competent models lose
+more under the shifts. Among D2, D3 and D4, only D2 adds to D1 (Table~\ref{tab:navh3}); D2 is the strongest, but
+its difference to D4 has the interval [$-0.681$, 0.291], so under the preregistered rule no single diagnostic wins. The causal label adds
+nothing beyond D4 selectivity (partial 0.115 [$-0.226$, 0.423]).
+
+\begin{table}[t]
+    \centering
+    \caption{Navigation H3 on 78 models, outcome relative fragility (higher breaks more).
+    Partial Spearman given D1; (a) coefficient with training data as a covariate; (b) partial given D1 within each
+    training distribution (shortest, noisy, random walks). (a) and (b) are the preregistered control (G10).}
+    \label{tab:navh3}
+    \footnotesize
+    \setlength{\tabcolsep}{2.5pt}
+    \begin{tabular}{lrrl}
+    \toprule
+    & Partial given D1 & (a) Coefficient & Adds \\
+    \midrule
+    D2 & $-0.597$ [$-0.780$, $-0.224$] & $-0.18$ [$-1.08$, 0.90] & yes \\
+    D3 & $-0.066$ [$-0.384$, 0.296] & $-0.35$ [$-0.93$, 0.33] & no \\
+    D4 & $-0.377$ [$-0.696$, 0.056] & $-0.30$ [$-0.82$, 0.30] & no \\
+    \midrule
+    (b) D2 & \multicolumn{3}{l}{0.097, 0.044, 0.010} \\
+    (b) D3 & \multicolumn{3}{l}{$-0.018$, 0.462, 0.243} \\
+    (b) D4 & \multicolumn{3}{l}{$-0.454$, $-0.448$, $-0.170$} \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Training distribution control.} The preregistered control decides how to read the D2 result. With
+training data as a covariate, the D2 coefficient falls from $-1.23$ [$-1.93$, $-0.84$] to $-0.18$ [$-1.08$, 0.90], and within each distribution
+its partial correlation is close to 0 (0.097, 0.044, 0.010, every interval including 0). Random walks models have the highest D2 (0.741)
+and almost no fragility, so D2 separates the training distributions rather than predicting which comparable
+model breaks: the pattern the exploratory analysis found for D4 on Othello, here found by a test written before
+any navigation score existed. No diagnostic adds to D1 within any distribution (each with 9 or fewer configurations).
+
+\textbf{Sensitivity with the secondary D4.} With the secondary D4 number, W rises to 0.707 and D4 also adds to D1
+(partial $-0.527$ [$-0.736$, $-0.040$]), still with no single winner. The primary score decides, but much of the
+navigation disagreement involving D4 comes from how selectivity treats the transformers.
+
+\textbf{Whole route measure.} Across models, the share of free play drives with no illegal top token follows D1
+(Spearman 0.577 [0.238, 0.782]) and D3 (0.420 [0.009, 0.693]); D2 (0.330) and D4 (0.325) do not reach
+significance. This preregistered secondary result is reported and used in no decision.
+
+\begin{table}[t]
+    \centering
+    \caption{Navigation anchors (released models of Vafa et al.), description only. D3 is skipped on the two
+    1.5B models by the preregistration.}
+    \label{tab:navanchors}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{lrrr}
+    \toprule
+    & Shortest & Noisy & Random \\
+    & paths, 89M & paths, 1.5B & walks, 1.5B \\
+    \midrule
+    D1 next token & 0.9999 & 0.9999 & 1.0000 \\
+    D2 state equiv. & 0.657 & 0.679 & 0.999 \\
+    D3 inductive bias & 0.212 & skipped & skipped \\
+    D4 selectivity & 0.533 & 0.569 & 0.790 \\
+    D4 secondary & 0.787 & 0.805 & 0.959 \\
+    D4 causal & not causal & not causal & causal \\
+    Relative fragility & 0.334 & 0.237 & 0.011 \\
+    Free play, no illegal & 0.983 & 0.951 & 0.999 \\
+    \bottomrule
+    \end{tabular}
+\end{table}
+
+\textbf{Anchors.} The released models are far stronger than the zoo on every measure, and the random walks model
+is also the least fragile (0.011, against 0.334 for shortest paths), the same order by
+training data as in the zoo (Table~\ref{tab:navanchors}).
+
+\textbf{Answer for navigation.} The diagnostics mostly disagree; D1 again measures competence; the remaining
+disagreement depends on architecture through the primary D4 score; and the one diagnostic that adds to D1 in
+predicting fragility does so only between training distributions, as the preregistered control shows.

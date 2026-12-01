@@ -2,7 +2,10 @@
 
 Reads only files written by the analysis (no model is run):
     results/analysis/othello/h1_pairs.csv, summary.json, model_table.csv, exploratory.json
+    results/analysis/maps/h1_pairs.csv, summary.json
 Writes, into reports/Latex_report/fig/:
+    headline_agreement.pdf  Kendall W raw and with competence controlled, Othello and navigation (Fig. 1)
+    maps_h1.pdf             the navigation H1 heat maps (same layout as othello_h1.pdf)
     othello_h1.pdf          Kendall tau and partial tau (competence controlled) for every pair (H1)
     othello_h3_d4.pdf       D4 against relative fragility v2, by training distribution (H3 and the
                             exploratory check)
@@ -35,8 +38,9 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False,
                      "axes.spines.right": False, "savefig.bbox": "tight"})
 
 
-def h1_figure() -> Path:
-    rows = list(csv.DictReader(open(RES / "h1_pairs.csv")))
+def h1_figure(domain: str = "othello") -> Path:
+    """H1 heat maps for one domain: results/analysis/<domain>/h1_pairs.csv -> fig/<domain>_h1.pdf."""
+    rows = list(csv.DictReader(open(ROOT / "results" / "analysis" / domain / "h1_pairs.csv")))
     raw, part = np.eye(4), np.eye(4)
     for r in rows:
         a, b = (DIAGS.index(x) for x in r["pair"].split("-"))
@@ -56,7 +60,30 @@ def h1_figure() -> Path:
         for s in ax.spines.values():
             s.set_visible(False)
     fig.colorbar(im, ax=axes, shrink=0.8, label="rank correlation")
-    p = OUT / "othello_h1.pdf"
+    p = OUT / f"{domain}_h1.pdf"
+    fig.savefig(p)
+    plt.close(fig)
+    return p
+
+
+def headline_figure() -> Path:
+    """Fig. 1: agreement of the four diagnostics (Kendall W with its interval), raw and with competence controlled,
+    on both domains, from each domain's summary.json -> fig/headline_agreement.pdf."""
+    fig, ax = plt.subplots(figsize=(3.4, 2.4))
+    x = np.arange(2)
+    for k, (domain, label, color) in enumerate([("othello", "Othello", "#033C5A"), ("maps", "Navigation", "#C0392B")]):
+        h1 = json.loads((ROOT / "results" / "analysis" / domain / "summary.json").read_text())["H1"]
+        vals = [h1["kendall_w"], h1["kendall_w_residual"]]
+        cis = [h1["kendall_w_ci"], h1["kendall_w_residual_ci"]]
+        err = np.array([[v - c[0] for v, c in zip(vals, cis)], [c[1] - v for v, c in zip(vals, cis)]])
+        ax.bar(x + (k - 0.5) * 0.36, vals, 0.34, yerr=err, capsize=3, color=color, label=label)
+        for xi, v in zip(x + (k - 0.5) * 0.36, vals):
+            ax.text(xi, v / 2, f"{v:.2f}", ha="center", va="center", fontsize=7, color="white")
+    ax.set_xticks(x, ["raw scores", "competence controlled"])
+    ax.set_ylabel("Kendall W (four diagnostics)")
+    ax.set_ylim(0, 1.05)
+    ax.legend(frameon=False, fontsize=8)
+    p = OUT / "headline_agreement.pdf"
     fig.savefig(p)
     plt.close(fig)
     return p
@@ -106,7 +133,7 @@ def shifts_figure() -> Path:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    for p in (h1_figure(), h3_figure(), shifts_figure()):
+    for p in (h1_figure("othello"), h1_figure("maps"), headline_figure(), h3_figure(), shifts_figure()):
         print("wrote", p.relative_to(ROOT))
 
 
