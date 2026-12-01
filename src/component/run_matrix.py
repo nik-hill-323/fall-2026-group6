@@ -1,11 +1,12 @@
 """Generate the fixed run matrix: every model to train and every diagnostic
 run to perform. Two files:
 
-    src/docs/models.csv      one row per model      (243 rows)
-    src/docs/run_matrix.csv  one row per evaluation (972 rows, 4 per model)
+    src/docs/models.csv      one row per model      (162 rows)
+    src/docs/run_matrix.csv  one row per evaluation (648 rows, 4 per model)
 
-Scope as agreed at the Sep 22 session:
-    domains        othello, maps, interpreter
+Scope as agreed at the Sep 22 session, less the interpreter domain, dropped with H4 on 2026-11-20
+(preregistration Amendment 7, tag prereg-v1.7; no interpreter model was ever built, trained or scored):
+    domains        othello, maps
     architectures  transformer, lstm, mamba
     scales         small, medium, large   (defined in SCALE_CONFIG below)
     distributions  3 per domain (see DISTRIBUTIONS)
@@ -32,7 +33,7 @@ import csv
 import itertools
 from pathlib import Path
 
-DOMAINS: list[str] = ["othello", "maps", "interpreter"]
+DOMAINS: list[str] = ["othello", "maps"]   # interpreter dropped, Amendment 7
 ARCHS: list[str] = ["transformer", "lstm", "mamba"]
 SCALES: list[str] = ["small", "medium", "large"]
 SEEDS: list[int] = [0, 1, 2]
@@ -63,19 +64,15 @@ TRAINING_BUDGET: dict[str, float] = {
     "seq_len": 59,
 }
 
-# Three training distributions per domain. Othello and interpreter are
-# tentative until their generators exist.
+# Three training distributions per domain.
 DISTRIBUTIONS: dict[str, list[str]] = {
     "maps": ["shortest_paths", "noisy_shortest_paths", "random_walks"],
     "othello": ["synthetic", "championship", "mixed"],
-    "interpreter": ["random", "structured_short", "structured_long"],
 }
 
-# H4 hold-out, decided by the team on 2026-10-05: the interpreter domain is
-# held out (trained and scored only after H1 to H3 are fixed on Othello and
-# navigation). No architecture is held out, since with three families that
-# would remove a third of the models from every H1 to H3 analysis.
-HELD_OUT_DOMAIN: str | None = "interpreter"   # H4, decided 2026-10-05
+# H4 held out domain: the interpreter (decided 2026-10-05) was dropped with H4 on 2026-11-20 (Amendment 7), so
+# nothing is held out and every row is "no". No architecture was ever held out.
+HELD_OUT_DOMAIN: str | None = None            # was "interpreter"; dropped with H4, Amendment 7
 HELD_OUT_ARCH: str | None = None              # no architecture held out, decided 2026-10-05
 
 DIAG_NAMES = {
@@ -88,7 +85,7 @@ DIAG_NAMES = {
 
 def held_out_flag(domain: str, arch: str) -> str:
     if HELD_OUT_DOMAIN is None and HELD_OUT_ARCH is None:
-        return "tbd"
+        return "no"                           # nothing held out since Amendment 7
     return "yes" if (domain == HELD_OUT_DOMAIN or arch == HELD_OUT_ARCH) else "no"
 
 

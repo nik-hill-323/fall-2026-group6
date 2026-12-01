@@ -40,7 +40,8 @@ Mamba is 88% of the training cost. Mamba large alone is 21.9 hours per domain.
 
 This is training time only. Diagnostics come on top. The only measured one so far is the D4
 reproduction: 206 seconds for one large model with 100,000 games. D2 and D3 are not costed yet.
-Navigation and the interpreter are assumed to cost the same per step as Othello, which is not measured.
+Navigation was assumed to cost the same per step as Othello. (The interpreter domain was dropped with H4,
+preregistration Amendment 7.)
 
 ## Scope decision (team, 2026-10-05, written before any model is scored)
 
@@ -48,12 +49,12 @@ Navigation and the interpreter are assumed to cost the same per step as Othello,
   models, 111 training GPU hours. Mamba large is kept.
 * Order: Othello first. All 81 Othello models are trained, and D1 and D4 are run on them, before
   the Preliminary Presentation (2026-10-20). D2 and D3 on Othello follow. Navigation comes after
-  2026-10-20, then the interpreter.
+  2026-10-20. (The interpreter was planned after navigation and was dropped, Amendment 7.)
 * Compute: training is split across the four g5.2xlarge instances, one per team member: about
   9 GPU hours each for Othello and about 28 each for all three domains. The 9 Mamba large Othello
   models (about 2.4 hours each) are spread so no instance gets more than three.
-* H4 held out domain: the interpreter. Its models are trained and scored only after the H1 to H3
-  analysis is fixed on Othello and navigation.
+* H4 held out domain: the interpreter. Dropped with H4 on 2026-11-20 (Amendment 7, tag prereg-v1.7); no
+  interpreter model was ever trained or scored.
 * H4 held out architecture: none. With three architecture families, holding one out would remove a
   third of the models from every H1 to H3 analysis and leave only two families for H2.
 * If training falls behind: any cut is decided by the team, written here with its date, and made

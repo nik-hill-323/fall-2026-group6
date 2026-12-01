@@ -28,7 +28,8 @@ The full proposal is in [reports/proposal.md](reports/proposal.md).
 * **H1:** The four diagnostics produce concordant model rankings.
 * **H2:** Where they disagree, the disagreement is systematic, not noise.
 * **H3:** One diagnostic predicts downstream failure better than the others.
-* **H4:** The findings hold on new domains and held out architectures.
+* **H4:** The findings hold on new domains and held out architectures. *Preregistered, then dropped with the
+  interpreter domain (Amendment 7, tag `prereg-v1.7`); not tested.*
 
 ## Installation
 
