@@ -76,8 +76,9 @@
 	    above all the three championship LSTM configurations, which are both the most fragile and the least
 	    probe readable; without those three its interval includes zero, and among comparable models the link
 	    disappears. A paper that reports one diagnostic on models
-	    of different quality is therefore mostly reporting how good the models are. Navigation and a held out
-	    program interpreter follow with the same pipeline.
+	    of different quality is therefore mostly reporting how good the models are. On navigation (81 models, same pipeline) the diagnostics agree less to begin with (W 0.54, and 0.35 with
+	    competence controlled), and state equivalence adds to the legal rate in predicting fragility only
+	    between training distributions, as a control preregistered before any navigation score shows.
 	\end{abstract}
 	\vfill
 	{\small George Washington University, Washington DC \quad\textbullet\quad \today\par}
@@ -142,7 +143,8 @@ We test four hypotheses:
     scale, or training data) or just noise?
     \item[H3, predictive validity.] Which diagnostic best predicts failure on a frozen suite of related but
     shifted tasks?
-    \item[H4, generalization.] Do the answers hold on a held out domain?
+    \item[H4, generalization.] Do the answers hold on a held out domain? (Preregistered, then dropped with the
+    interpreter domain in Amendment 7; not tested.)
 \end{description}
 
 \paragraph{Challenges.} The diagnostics measure different things (behaviour, adaptation, and internal
@@ -286,11 +288,10 @@ Every domain emits the same triple: token sequence, true state, and the set of l
     Domain & State & Training distributions \\
     \midrule
     Othello (done) & board position and player to move & synthetic, championship, mixed \\
-    Navigation (next) & current intersection on a street graph & shortest paths, noisy shortest paths, random walks \\
-    Interpreter (held out) & registers and stack of a small machine & random, short structured, long structured \\
+    Navigation (done) & current intersection on a street graph & shortest paths, noisy shortest paths, random walks \\
     \bottomrule
     \end{tabular}
-    \caption{The three domains. Othello is complete; navigation and the interpreter follow the same pipeline.}
+    \caption{The two domains. A third, a program interpreter held out for H4, was dropped (Amendment 7).}
     \label{tab:domains}
 \end{table}
 
@@ -346,18 +347,17 @@ are both tokens. The state is the current intersection together with the destina
 distributions are shortest paths, noisy shortest paths and random walks. Navigation reuses the zoo, the
 diagnostics and the analysis code of Othello unchanged. Our own code first reproduced the next token rate and the
 linear probe results of Vafa et al.\ on their released checkpoints; the navigation rules are fixed in Amendment 5
-of the preregistration (tag \texttt{prereg-v1.5}), and the 81 navigation models are being trained, with a cutoff
-on November 22.
+of the preregistration (tag \texttt{prereg-v1.5}), and all 81 navigation models were trained and scored by the cutoff of November 24 (moved from
+November 22 by Amendment 6, before any navigation zoo model was scored).
 
-\subsection{Interpreter}
-The interpreter is a small deterministic stack or register machine whose full state (registers and stack) is
-known after every instruction, so the size of its automaton can be tuned. It is the held out domain for H4:
-its models are trained and scored only after H1 to H3 are fixed on Othello and navigation.
+\subsection{Interpreter (dropped)}
+A small program interpreter was preregistered as the held out domain for H4. It was dropped with H4 on November 20
+(Amendment 7, tag \texttt{prereg-v1.7}) before any interpreter model was built.
 
 \subsection{Reproduction artifacts}
 Two published Othello GPT models~\cite{li2023othello}, one trained on synthetic games and one on championship
 games, serve as anchors: every diagnostic scores them to check the code against published findings, but they
-never enter H1 to H4, because they were trained with a different budget and code. For navigation, the
+never enter H1 to H3, because they were trained with a different budget and code. For navigation, the
 released checkpoints of Vafa et al.~\cite{vafa2024evaluating} play the same role.
 
 % ------------------------------------------------------------------------------------------------------------------------
@@ -368,7 +368,7 @@ released checkpoints of Vafa et al.~\cite{vafa2024evaluating} play the same role
 
 The zoo varies four axes on purpose, so that models differ in quality and the diagnostics have something to
 disagree about: 3 architectures $\times$ 3 scales $\times$ 3 training distributions $\times$ 3 seeds, which gives
-81 models per domain and 243 over the three domains. The architectures are a GPT style
+81 models per domain and 162 over the two domains. The architectures are a GPT style
 transformer~\cite{vaswani2017attention}, a stacked LSTM~\cite{hochreiter1997lstm} and
 Mamba~\cite{gu2023mamba}, run with the plain PyTorch \texttt{mambapy} build because the official CUDA kernels
 did not compile on our instances. They remember the past in different ways (attention over the whole history,
@@ -778,8 +778,7 @@ played the top legal move instead; because that choice is deterministic, its 1,0
 four distinct games, one per opening move. A second version also scored move 60. Both were replaced before any
 result was used in this report.)
 We report the legal rate per move number, the share of games with no illegal top move at all (the full game
-rate), and the move at which the first error happens. Both measures will be preregistered for navigation and the interpreter before any of their models is
-scored.
+rate), and the move at which the first error happens. Both measures were preregistered for navigation (Amendment 5, G9) before any navigation model was scored.
 
 \subsection{Analysis plan and preregistration}
 \label{sec:analysis}
@@ -802,6 +801,10 @@ the required tag exists.
     Oct 18 & \texttt{prereg-v1.3}, \texttt{fragility-v2} & Amendment 3: fragility v2 and the exact analysis details \\
     Oct 18 to 19 & (scoring) & all 81 models scored by D1 to D4 and both fragility suites \\
     Oct 19 & \texttt{prereg-v1.4} & Amendment 4: configuration bootstrap, H3 without the test model, fragility distribution first \\
+    Nov 10 & \texttt{prereg-v1.5} & Amendment 5: navigation domain, before any navigation model is trained \\
+    Nov 22 & \texttt{prereg-v1.6}, \texttt{maps-fragility-v1} & Amendment 6: navigation cutoff moved to Nov 24, pilot rule outcome, secondary D4 number; navigation fragility suite frozen \\
+    Nov 22 to 24 & (scoring) & all 81 navigation models scored \\
+    Nov 24 & \texttt{prereg-v1.7} & Amendment 7: interpreter domain and H4 dropped \\
     \bottomrule
     \end{tabular}
     \caption{Preregistration timeline. Amendment 4 followed Instructor Review 5; it was written after the zoo
@@ -842,8 +845,10 @@ difference to the other two excludes 0. The analysis is also reported without th
 output motivated Amendment 3, and on fragility v1. The D4 causal label is tested for predictive value beyond
 D4 selectivity.
 
-\paragraph{H4.} H1 to H3 are fixed on Othello and navigation before any interpreter model is scored; the
-findings generalize if every pair keeps its H1 category and the H3 verdict is the same on the interpreter.
+\paragraph{H4.} H4 was preregistered as a test on a held out program interpreter after H1 to H3 were
+fixed on Othello and navigation. The interpreter domain and H4 were dropped on November 20 (Amendment 7, tag
+\texttt{prereg-v1.7}) before any interpreter model was built, so H4 is not tested, and the two domains are reported
+side by side without a generalization rule.
 
 \paragraph{Exploratory analyses.} Analyses decided after the preregistered results were read are labelled
 exploratory, use the same bootstrap, and never replace a preregistered result.
@@ -927,7 +932,7 @@ synthetic model passes the causal check, while the championship model's board is
     D4 probe selectivity & 0.435, decodable and causal & 0.272, decodable but not causal \\
     \bottomrule
     \end{tabular}
-    \caption{Anchor scores on the test split. The anchors check the code and never enter H1 to H4.}
+    \caption{Anchor scores on the test split. The anchors check the code and never enter H1 to H3.}
     \label{tab:anchors}
 \end{table}
 
@@ -1271,10 +1276,21 @@ games. This is exploratory and is one of the measures we preregister for navigat
 measures do not change the H1 to H3 answers, but they show two failures the next move unit misses: models
 trained on human games break once they leave human lines, and LSTMs drift over long games.
 
+\subsection{Navigation}
+\label{sec:navres}
+\input{../../results/analysis/maps/paper_navigation.tex}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{maps_h1.pdf}
+    \caption{Navigation: rank agreement between diagnostics, raw (left) and with competence controlled (right), 78
+    admitted models.}
+    \label{fig:navh1}
+\end{figure}
+
 \subsection{Held out domain (H4)}
-H4 is not yet tested. It requires H1 to H3 to be fixed on Othello and navigation first; the interpreter models
-are then trained and scored with the same code, and the Othello answers above are the first half of what they
-will be compared against.
+H4 is not tested: the interpreter domain and H4 were dropped on November 20 (Amendment 7) before any interpreter
+model was built.
 
 % ------------------------------------------------------------------------------------------------------------------------
 \section{Discussion}
@@ -1294,11 +1310,14 @@ that only a few models, almost all trained on synthetic games, use it. ``Decodab
 claim as ``has a world model'', which is what Li et al.~\cite{li2023othello} and Belinkov~\cite{belinkov2022probing}
 warned about.
 
-For predictive validity, the result is a caution rather than a ranking: on Othello the fragility suite mostly
-separates the championship trained models from the rest, so any diagnostic that also separates them looks
-predictive (Table~\ref{tab:h3sens}). Navigation, where the three training distributions differ less sharply in coverage, is a better
-test of H3, and we plan to preregister a training distribution control for it before any navigation score
-exists.
+On Othello the fragility suite mostly separates the
+championship trained models from the rest, so any diagnostic that also separates them looks predictive; the
+preregistered test was passed by D4, but the link disappears within each training distribution. On navigation we
+preregistered exactly this control before any navigation score existed, and it gave the same answer for D2: the one
+diagnostic that adds to D1 does so between training distributions and not within them. Fragility on navigation is
+almost entirely a matter of training data (random walks models barely lose anything under the shifts). Evaluations of
+world model diagnostics should therefore report predictive validity within training distributions, not only across
+them.
 
 \paragraph{Reinforcement learning.} At the preliminary presentation we were asked whether reinforcement
 learning could address this problem. Every model in the zoo is trained to predict the next move, never to win,
@@ -1306,11 +1325,48 @@ and a model trained to win might have more reason to track the board. We conside
 by reinforcement learning, and decided on November 3 not to pursue it in this project, so
 that the second domain, navigation, is done in full; it remains an open question for future work.
 
+\subsection{Practical guidance}
+\label{sec:guidance}
+Which diagnostic should a researcher use, and what does each one license them to claim? Our answer, on two domains:
+
+\textbf{D1, next token validity,} measures competence and little more (tau with competence 0.97 on both domains). A
+high D1 licenses the claim that the model's next tokens are legal, not that it tracks the state.
+
+\textbf{D2, state equivalence,} adds whether predictions depend on the state rather than the token history. Its
+distinction error shows that even good models often fail to separate states with different legal next tokens. On
+navigation it is the one diagnostic that adds to D1 in predicting fragility, but only between training
+distributions, which is not the same as predicting which comparable model breaks.
+
+\textbf{D3, inductive bias probes,} gives small gaps on both zoos at our preregistered protocols, well below the
+anchors, and partly rewards shortcuts (an occupancy shortcut on Othello; on navigation it rises with its shortcut
+agreement). A small D3 gap is weak evidence either way.
+
+\textbf{D4, representation probing,} needs its control task, its baselines and its causal check together. On
+Othello the board is decodable in every model but used by few; on navigation the primary selectivity score is
+negative for every transformer, because the control task is easier to read than the current intersection, and the
+preregistered secondary number changes how D4 relates to the others. ``Decodable'' is not ``has a world model'', as
+Li et al.~\cite{li2023othello} and Belinkov~\cite{belinkov2022probing} warned, and a selectivity score depends on the
+control task as much as on the model.
+
+\textbf{What to report.} (i) Several diagnostics, never one. (ii) Competence next to every diagnostic, and agreement
+with competence controlled. (iii) Predictive claims within training distributions, not only across them. (iv)
+Probes with a control task, a baseline and a causal check. (v) A whole sequence measure, because the next token unit
+hides drift over long sequences and failure off the training distribution. (vi) The analysis rules fixed in
+advance: on both domains, the training distribution control decided how to read the one positive H3 result.
+
 \subsection{Limitations}
 \label{sec:limitations}
 \begin{itemize}
-    \item \textbf{One domain so far.} All results are for Othello; navigation and the held out interpreter are
-    still to come, and H4 is untested.
+    \item \textbf{H4 not tested.} The interpreter domain and H4 were dropped (Amendment 7); the study reports two
+    domains side by side.
+    \item \textbf{The navigation cutoff} was moved from November 22 to November 24 by Amendment 6, before any
+    navigation zoo model was scored.
+    \item \textbf{D4 on navigation.} The primary D4 score is negative for every transformer, because its control
+    task is easier to read than the current intersection; the preregistered secondary number is reported as a
+    sensitivity analysis, and the primary decides.
+    \item \textbf{Navigation admission.} The three seeds of the small LSTM on random walks were not admitted, so
+    the within distribution analysis on random walks rests on eight configurations.
+    \item \textbf{Navigation anchors} are description only, and D3 was not run on the two 1.5B anchors.
     \item \textbf{Few independent units.} The 81 models are 27 configurations; the configuration bootstrap makes
     the intervals honest but wide, and within distribution analyses rest on nine configurations each.
     \item \textbf{D2 uses next move continuations only}, which keeps it cheap but is a simplification of Vafa et
@@ -1325,8 +1381,7 @@ that the second domain, navigation, is done in full; it remains an open question
     measured against plays the model's best legal move after a random first move, so its games are
     deterministic and collapse into at most four distinct games; the detour drops therefore compare the
     detoured games with a very small reference. We found this after scoring, while building the free play
-    measure. The preregistered suite is kept unchanged and reported as computed, and the navigation suite will
-    draw its undisturbed games from the model's probabilities over the legal moves, as free play does.
+    measure. The preregistered suite is kept unchanged and reported as computed, and the navigation suite draws its undisturbed games from the model's probabilities over the legal moves, as free play does.
     \item \textbf{Fragility is small on most models}, so H3 rests on the minority of fragile models; version 1
     of the suite had two parts that could not measure fragility on this zoo, corrected in version 2 before
     scoring.
@@ -1334,7 +1389,7 @@ that the second domain, navigation, is done in full; it remains an open question
     Section~\ref{sec:data}.
     \item \textbf{Next move metrics.} D1 to D4 and most of the fragility suite judge the next move given the real
     history (teacher forcing), which is the preregistered unit; whole game measures are added for Othello as an
-    exploratory check (Section~\ref{sec:sequence_method}) and preregistered for the next domains.
+    exploratory check (Section~\ref{sec:sequence_method}) and preregistered for navigation.
     \item \textbf{The LSTMs} are the weakest family at every scale under the shared budget of 5,000 steps;
     whether a longer budget or an LSTM with attention closes the gap is untested.
     \item \textbf{Compute.} Every model has the same modest budget on a single A10G; the best zoo models
@@ -1344,21 +1399,18 @@ that the second domain, navigation, is done in full; it remains an open question
 % ------------------------------------------------------------------------------------------------------------------------
 \section{Conclusion and Future Work}
 
-In one sentence: on Othello, the four world model diagnostics agree mainly because they all track competence,
-none of them reliably predicts when a model will break, and the one link to fragility comes from the training
-data. In detail, on 81 Othello models and
-under a preregistered analysis: \textbf{H1}, the four diagnostics agree on which models
-are better, but almost entirely through competence, and the diagnostics that can be separated from competence
-do not agree once it is controlled. \textbf{H2}, their disagreement is not systematic in architecture, scale or
-training data. \textbf{H3}, no single diagnostic wins; D4 adds to the legal move rate, but an exploratory check
-shows that this comes from differences between training distributions. \textbf{H4} is still to be tested on the
-held out interpreter.
+On both domains, the four world model diagnostics agree mainly because they track competence, none of them predicts
+when a comparable model will break, and the one link to fragility on each domain comes from the training data. On
+Othello (81 models) the diagnostics agree on which models are better almost entirely through competence (H1), their
+remaining disagreement is not systematic (H2), and the representation probe's added value is traced to differences
+between training distributions (H3). On navigation (78 admitted models) they agree less from the start, the
+remaining disagreement depends on architecture through the probe's selectivity score, and the one diagnostic that
+adds to the legal rate, state equivalence, does so only between training distributions, as a control written before
+any navigation score shows. H4 was preregistered and not tested. Any new world model diagnostic can be added
+through the common interface and judged against these four on identical ground truth.
 
-Next, the same pipeline runs on navigation, where our reproduction of Vafa et al.~\cite{vafa2024evaluating} is
-done and the 81 models are being trained, and then on the held out interpreter for H4, with the paper due on
-December 8. Beyond this project, the same comparison could be extended to domains with continuous or
-probabilistic state, and any new world model diagnostic can be added through the common interface and judged
-against these four on identical ground truth.
+Beyond this project, the same comparison could be extended to domains with continuous or probabilistic state, and
+to the held out generalization test (H4) that this study preregistered and did not run.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
@@ -1401,7 +1453,13 @@ Code, data references, results and tags are in the repository
     summarize them:\\ \texttt{python src/analysis/sequence\_othello.py --all --anchors}\\
     \texttt{python src/analysis/sequence\_othello.py --summarize}
     \item make the figures of this report:\\ \texttt{python reports/Latex\_report/make\_figures.py}
+    \item score one navigation slice with every diagnostic, the fragility suite and the whole route measure:\\
+    \texttt{bash src/shellscripts/maps\_score\_slice.sh <slice>}
+    \item run the preregistered navigation analysis:\\ \texttt{python src/analysis/hypotheses\_maps.py}
+    \item write the navigation summary and the paper section from the results:\\
+    \texttt{python src/analysis/results\_maps\_report.py}
 \end{itemize}
-A plain language summary of every Othello result is in \texttt{results/analysis/othello/RESULTS.md}.
+Plain language summaries of every result are in
+\texttt{results/analysis/othello/RESULTS.md} and \texttt{results/analysis/maps/RESULTS.md}.
 
 \end{document}
