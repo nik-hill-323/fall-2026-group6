@@ -7,6 +7,11 @@
 #### The George Washington University, Washington DC  
 #### Data Science Program
 
+*Changes since this proposal (added 2026-11-27; the original text below is kept as written):*
+* *2026-09-22: the scope was fixed at three domains (Othello, navigation, interpreter); lattice traversal, cumulative Connect 4 and chemistry were cut, and the training budget axis was dropped from the zoo.*
+* *2026-11-03: reinforcement learning fine tuning and the LSTM with attention arm were discussed with the instructor and not pursued; navigation was done in full instead.*
+* *2026-11-20: the interpreter domain and H4 were dropped (preregistration Amendment 7, tag `prereg-v1.7`). No interpreter model was ever built, trained or scored; the study reports Othello and navigation.*
+
 *Revised 2026-10-16 after Instructor Review #4 and preregistration Amendment 2: all four diagnostics, complete as described below (including the D4 causal check and the D3 symbolic regression arm), on Othello by the preliminary presentation, plus a Streamlit demo.*
 
 

@@ -83,8 +83,9 @@ Team decision, 2026-10-05: accepted. The proposal is updated to match in PR #47.
 
 ## Not covered yet
 
-Navigation and the interpreter need their own suites (detour routing, changed instruction semantics).
-They will follow the same rule: defined and tagged before any model in that domain is scored.
+Navigation has its own suite, `maps-fragility-v1` (`src/docs/maps_fragility_suite.md`), defined and tagged before
+any navigation model was scored. The interpreter domain was dropped with H4 (preregistration Amendment 7), so it has
+no suite.
 
 ## Version 2 (Amendment 3, tag `fragility-v2`)
 
