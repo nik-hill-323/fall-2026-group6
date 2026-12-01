@@ -61,7 +61,7 @@
 	Amir Jafari
 	\vfill
 	\begin{abstract}
-	    Four families of diagnostics are used to claim that a sequence model has, or lacks, a ``world
+	    We study diagnostic testing of neural sequence models. Four families of diagnostics are used to claim that a sequence model has, or lacks, a ``world
 	    model'': next token validity, state equivalence based on the Myhill Nerode theorem, inductive bias
 	    probes, and representation probing. We find that on Othello \textbf{they agree mainly because they
 	    all track how competent a model is, none of them reliably predicts when a model will break, and
@@ -136,15 +136,13 @@ The four diagnostic families studied in this project are:
     activations by a probe, checked against a control task and by causal intervention~\cite{li2023othello}.
 \end{description}
 
-We test four hypotheses:
+We test three hypotheses (a fourth, H4, is described in Section~\ref{sec:analysis}):
 \begin{description}
     \item[H1, concordance.] Do the four diagnostics rank the same models in the same order?
     \item[H2, disagreement.] When they disagree, is the disagreement systematic (tied to architecture,
     scale, or training data) or just noise?
     \item[H3, predictive validity.] Which diagnostic best predicts failure on a frozen suite of related but
     shifted tasks?
-    \item[H4, generalization.] Do the answers hold on a held out domain? (Preregistered, then dropped with the
-    interpreter domain in Amendment 7; not tested.)
 \end{description}
 
 \paragraph{Challenges.} The diagnostics measure different things (behaviour, adaptation, and internal
@@ -291,7 +289,7 @@ Every domain emits the same triple: token sequence, true state, and the set of l
     Navigation (done) & current intersection on a street graph & shortest paths, noisy shortest paths, random walks \\
     \bottomrule
     \end{tabular}
-    \caption{The two domains. A third, a program interpreter held out for H4, was dropped (Amendment 7).}
+    \caption{The two domains.}
     \label{tab:domains}
 \end{table}
 
@@ -349,10 +347,6 @@ diagnostics and the analysis code of Othello unchanged. Our own code first repro
 linear probe results of Vafa et al.\ on their released checkpoints; the navigation rules are fixed in Amendment 5
 of the preregistration (tag \texttt{prereg-v1.5}), and all 81 navigation models were trained and scored by the cutoff of November 24 (moved from
 November 22 by Amendment 6, before any navigation zoo model was scored).
-
-\subsection{Interpreter (dropped)}
-A small program interpreter was preregistered as the held out domain for H4. It was dropped with H4 on November 20
-(Amendment 7, tag \texttt{prereg-v1.7}) before any interpreter model was built.
 
 \subsection{Reproduction artifacts}
 Two published Othello GPT models~\cite{li2023othello}, one trained on synthetic games and one on championship
@@ -804,7 +798,7 @@ the required tag exists.
     Nov 10 & \texttt{prereg-v1.5} & Amendment 5: navigation domain, before any navigation model is trained \\
     Nov 22 & \texttt{prereg-v1.6}, \texttt{maps-fragility-v1} & Amendment 6: navigation cutoff moved to Nov 24, pilot rule outcome, secondary D4 number; navigation fragility suite frozen \\
     Nov 22 to 24 & (scoring) & all 81 navigation models scored \\
-    Nov 24 & \texttt{prereg-v1.7} & Amendment 7: interpreter domain and H4 dropped \\
+    Nov 24 & \texttt{prereg-v1.7} & Amendment 7: interpreter domain and H4 dropped (decided Nov 20) \\
     \bottomrule
     \end{tabular}
     \caption{Preregistration timeline. Amendment 4 followed Instructor Review 5; it was written after the zoo
@@ -845,10 +839,7 @@ difference to the other two excludes 0. The analysis is also reported without th
 output motivated Amendment 3, and on fragility v1. The D4 causal label is tested for predictive value beyond
 D4 selectivity.
 
-\paragraph{H4.} H4 was preregistered as a test on a held out program interpreter after H1 to H3 were
-fixed on Othello and navigation. The interpreter domain and H4 were dropped on November 20 (Amendment 7, tag
-\texttt{prereg-v1.7}) before any interpreter model was built, so H4 is not tested, and the two domains are reported
-side by side without a generalization rule.
+\paragraph{H4.} H4, a test on a held out program interpreter, was preregistered and then dropped with that domain before any interpreter model was built (decided November 20, recorded in Amendment 7 and tagged \texttt{prereg-v1.7} on November 24), so it is not tested.
 
 \paragraph{Exploratory analyses.} Analyses decided after the preregistered results were read are labelled
 exploratory, use the same bootstrap, and never replace a preregistered result.
@@ -1288,9 +1279,6 @@ trained on human games break once they leave human lines, and LSTMs drift over l
     \label{fig:navh1}
 \end{figure}
 
-\subsection{Held out domain (H4)}
-H4 is not tested: the interpreter domain and H4 were dropped on November 20 (Amendment 7) before any interpreter
-model was built.
 
 % ------------------------------------------------------------------------------------------------------------------------
 \section{Discussion}
@@ -1357,8 +1345,6 @@ advance: on both domains, the training distribution control decided how to read 
 \subsection{Limitations}
 \label{sec:limitations}
 \begin{itemize}
-    \item \textbf{H4 not tested.} The interpreter domain and H4 were dropped (Amendment 7); the study reports two
-    domains side by side.
     \item \textbf{The navigation cutoff} was moved from November 22 to November 24 by Amendment 6, before any
     navigation zoo model was scored.
     \item \textbf{D4 on navigation.} The primary D4 score is negative for every transformer, because its control
@@ -1406,11 +1392,11 @@ remaining disagreement is not systematic (H2), and the representation probe's ad
 between training distributions (H3). On navigation (78 admitted models) they agree less from the start, the
 remaining disagreement depends on architecture through the probe's selectivity score, and the one diagnostic that
 adds to the legal rate, state equivalence, does so only between training distributions, as a control written before
-any navigation score shows. H4 was preregistered and not tested. Any new world model diagnostic can be added
+any navigation score shows. Any new world model diagnostic can be added
 through the common interface and judged against these four on identical ground truth.
 
 Beyond this project, the same comparison could be extended to domains with continuous or probabilistic state, and
-to the held out generalization test (H4) that this study preregistered and did not run.
+to a held out domain that tests whether the findings generalize.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
