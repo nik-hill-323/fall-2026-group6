@@ -208,7 +208,7 @@ Note: Use Markdown Cheat Sheet download in the directory as needed.
 * [x] Navigation trainer (#149)
 * [x] 9 navigation pilots (#151)
 * [x] Navigation zoo training started
-* [ ] Reply to Instructor Review #8 (#143)
+* [x] Reply to Instructor Review #8 (#143)
 ---
 ## Date: Week 12 - November 17, 2026
 - Topics of discussion
@@ -220,29 +220,38 @@ Note: Use Markdown Cheat Sheet download in the directory as needed.
 
 - Action Items:
 
-* [ ] LSTM explanation in the report, paper and slide
-* [ ] Every member explains it in class (11-17)
-* [ ] Progress reports Weeks 11 and 12 (this PR)
-* [ ] Paper gets its own references file
-* [ ] Outdated navigation text fixed in the report and the paper
-* [ ] Navigation zoo: 81 models trained
-* [ ] Navigation diagnostics and fragility suite
-* [ ] Navigation scored by the 11-22 cutoff, or reported as incomplete
-* [ ] Replies to Instructor Reviews #8 and #9
+* [x] LSTM explanation in the report, paper and slide
+* [x] Every member explains it in class (11-17)
+* [x] Progress reports Weeks 11 and 12 (this PR)
+* [x] Paper gets its own references file
+* [x] Outdated navigation text fixed in the report and the paper
+* [x] Navigation zoo: 81 models trained
+* [x] Navigation diagnostics and fragility suite
+* [x] Navigation scored by the 11-22 cutoff, or reported as incomplete (cutoff moved to 11-24 by Amendment 6; all 81 scored)
+* [x] Replies to Instructor Reviews #8 and #9
 ---
-## Date: Week 13 - Month Day Year 
+## Date: Week 13 - November 24, 2026
 - Topics of discussion
-    - Item1
-    - Item2
-    - Item3
+    - Instructor Review #10 (2026-11-22): navigation results by the cutoff, the full paper, the venue in research_paper/Readme.md, the poster and the deck; replied on the review issue
+    - Navigation zoo scored on all four machines with every diagnostic and the frozen fragility suite, 0 failures (#182, #183, #184, #185)
+    - Amendment 7 (#187, tag prereg-v1.7): the interpreter domain and H4 dropped; no interpreter model was ever built
+    - G9 whole route measure (teacher forced and free play) written (#189) and run on all 81 models (#190, #191); the Nov 24 cutoff is met and all three architectures are complete
+    - Memory only options for the two 1.5B Vafa anchors (#193); the CI time limit raised to 40 minutes
+    - Navigation H1 to H3 analysis (#195) and results (#196): W 0.544 raw and 0.348 with competence controlled; disagreement systematic by architecture; D2 adds to D1 for fragility, but only between training distributions (preregistered control)
+    - Anchor results (#197) and the navigation write up (#199)
 
 - Action Items:
 
-* [ ] Action Item 1
-* [ ] Action Item 2
-* [ ] Action Item 3
-* [ ] Action Item 4
-* [ ] Action Item 5
+* [x] Navigation slice results merged (#182 to #185)
+* [x] Amendment 7 and tag prereg-v1.7 (#187)
+* [x] G9 code and results (#189, #190, #191)
+* [x] Anchor memory fix (#193) and anchor results
+* [x] Navigation H1 to H3 code and results (#195, #196)
+* [x] Reply to Instructor Review #10
+* [ ] Paper with navigation results on main (#200)
+* [ ] Report with navigation results
+* [ ] Interpreter cleanup (N16)
+* [ ] Poster (Nov 29), deck and 1 minute video script (Dec 1)
 ---
 ## Date: Week 14 - Month Day Year 
 - Topics of discussion
