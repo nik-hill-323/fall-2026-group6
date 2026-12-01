@@ -156,3 +156,8 @@ Progress was tracked on the [Group 6 Project Management](https://github.com/user
 ## References
 
 Full bibliography: [reports/Latex_report/references.bib](reports/Latex_report/references.bib)
+
+## License
+
+The code in this repository is released under the [MIT License](LICENSE). Third party data and the published
+models used as anchors keep their own licenses.
