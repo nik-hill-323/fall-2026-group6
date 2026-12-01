@@ -5,7 +5,7 @@
 seeds of the small LSTM on random walks fall just below the 0.50 rule (0.480, 0.478, 0.480; scored and reported, left out of H1
 to H3). Every model has every preregistered result (D1 to D4, the frozen fragility suite and the whole route
 measure), and no run failed, so all three architectures are complete at the cutoff of November 24, 2026
-(Amendment 6). Competence of the admitted models ranges from 0.817 to 0.993 (mean 0.944), well above Othello, and rises with scale in every family
+(Amendment 6). Competence of the admitted models ranges from 0.817 to 0.993 (mean 0.944), well above Othello; it rises with scale for transformers and Mamba but not for LSTMs
 (Table~\ref{tab:navtraining}).
 
 \begin{table*}[t]
@@ -67,8 +67,9 @@ models, 58 are not decodable, 8 decodable but not causal and 12 decodable and ca
 hard for every zoo model: on average only 0.051 of the drives have no illegal top
 token, against 0.951 to 0.999 for the released anchors.
 
-\textbf{Concordance (H1).} The diagnostics agree much less than on Othello (Table~\ref{tab:navh1}). W is 0.544 [0.391, 0.683]
-raw and 0.348 [0.219, 0.428] on ranks with competence removed. Tau with competence is 0.971 for D1, 0.295 for D2, 0.596 for D3, 0.246 for D4, so the controlled D1
+\textbf{Concordance (H1).} Raw agreement is much weaker than on Othello, but with competence controlled it is
+about the same (Table~\ref{tab:navh1}). W is 0.544 [0.391, 0.683] raw and 0.348 [0.219, 0.428]
+on ranks with competence removed, against 0.872 [0.764, 0.921] and 0.267 [0.189, 0.427] on Othello. Tau with competence is 0.971 for D1, 0.295 for D2, 0.596 for D3, 0.246 for D4, so the controlled D1
 pairs are again not interpretable, and every pair among D2, D3 and D4 disagrees, raw and controlled. On the 64
 models with competence of at least 0.90, W is 0.501 raw and 0.356 controlled, with the same categories except D1 with D2.
 

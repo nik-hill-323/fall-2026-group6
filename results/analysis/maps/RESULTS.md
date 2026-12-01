@@ -10,8 +10,9 @@ bootstrap (26 configurations, seeds kept together, 2,000 resamples, seed 0; Amen
 All 81 navigation zoo models were trained and scored with every preregistered result (D1 to D4, the frozen
 fragility suite maps-fragility-v1 and the G9 whole route measure), so all three architectures are complete
 under G12. 78 were admitted; the three seeds of the small LSTM on random walks fall below the 0.50
-rule and are reported but left out of H1 to H3. The diagnostics agree much less than on Othello: Kendall W is
-0.544 raw and 0.348 with competence controlled, D1 again tracks competence
+rule and are reported but left out of H1 to H3. Raw agreement is much weaker than on Othello (Kendall W
+0.544 against 0.872), but with competence controlled it is about the same
+(0.348 against 0.267); D1 again tracks competence
 (tau 0.971, so its controlled pairs are not interpretable), and every pair among
 D2, D3 and D4 disagrees. The disagreement is systematic by architecture (H2), but the sensitivity analysis with
 the secondary D4 number (H6) moves it to training distribution, because the primary D4 score is negative for
@@ -93,8 +94,9 @@ pairs are not interpretable (A5).
 
 Sensitivity (A3): on the 64 models with competence of at least 0.90, W is 0.501 [0.340, 0.660] raw and 0.356 on residual ranks; raw categories: D1 and D2 disagree, D1 and D3 agree, D1 and D4 disagree, D2 and D3 disagree, D2 and D4 disagree, D3 and D4 disagree.
 
-**Answer to H1.** The diagnostics agree on navigation much less than on Othello, even before competence is
-controlled; D1 is again a measure of competence, and among D2, D3 and D4 every pair disagrees.
+**Answer to H1.** On raw scores the diagnostics agree on navigation much less than on Othello (W 0.544 against 0.872),
+but with competence controlled about as much (0.348 against 0.267); D1 is again a measure of
+competence, and among D2, D3 and D4 every pair disagrees.
 
 ## H2: disagreement
 

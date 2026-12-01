@@ -86,7 +86,8 @@ def load() -> dict:
         d = json.loads(p.read_text())
         rec[d["model_id"]] = {"n_params": d["n_params"], "final_loss": d["train"]["final_loss"],
                               "competence": d["eval"]["legal_move_rate"]}
-    return {"s": s, "rows": rows, "rec": rec}
+    oth = json.loads((ROOT / "results" / "analysis" / "othello" / "summary.json").read_text())["H1"]
+    return {"s": s, "rows": rows, "rec": rec, "oth": oth}
 
 
 def causal_by_arch(rows: list[dict]) -> str:
@@ -142,6 +143,7 @@ def descriptives(D: dict) -> tuple[list[dict], list[dict], dict]:
 def results_md(D: dict) -> str:
     s, rows = D["s"], D["rows"]
     c, h1, a3, h2, h3 = s["counts"], s["H1"], s["A3"], s["H2"], s["H3"]
+    oth = D["oth"]
     fd = s["fragility_distribution"]["relative_fragility"]
     g10, h6, g9 = s["G10_training_distribution_control"], s["H6_sensitivity_secondary_D4"], s["G9_secondary"]
     cf, d3s = s["H3_causal_flag"], s["D3_shortcut"]
@@ -167,8 +169,9 @@ def results_md(D: dict) -> str:
     w(f"All 81 navigation zoo models were trained and scored with every preregistered result (D1 to D4, the frozen")
     w(f"fragility suite maps-fragility-v1 and the G9 whole route measure), so all three architectures are complete")
     w(f"under G12. {c['admitted']} were admitted; the three seeds of the small LSTM on random walks fall below the 0.50")
-    w(f"rule and are reported but left out of H1 to H3. The diagnostics agree much less than on Othello: Kendall W is")
-    w(f"{f(h1['kendall_w'])} raw and {f(h1['kendall_w_residual'])} with competence controlled, D1 again tracks competence")
+    w(f"rule and are reported but left out of H1 to H3. Raw agreement is much weaker than on Othello (Kendall W")
+    w(f"{f(h1['kendall_w'])} against {f(oth['kendall_w'])}), but with competence controlled it is about the same")
+    w(f"({f(h1['kendall_w_residual'])} against {f(oth['kendall_w_residual'])}); D1 again tracks competence")
     w(f"(tau {f(h1['tau_with_competence']['D1'])}, so its controlled pairs are not interpretable), and every pair among")
     w(f"D2, D3 and D4 disagrees. The disagreement is systematic by architecture (H2), but the sensitivity analysis with")
     w(f"the secondary D4 number (H6) moves it to training distribution, because the primary D4 score is negative for")
@@ -250,8 +253,11 @@ def results_md(D: dict) -> str:
       f"{f(sh['kendall_w'])} {ci(sh['kendall_w_ci'])} raw and {f(sh['kendall_w_residual'])} on residual ranks; raw "
       f"categories: " + ", ".join(f"{p['pair'].replace('-', ' and ')} {p['category']}" for p in sh["pairs"]) + ".")
     w("")
-    w("**Answer to H1.** The diagnostics agree on navigation much less than on Othello, even before competence is")
-    w("controlled; D1 is again a measure of competence, and among D2, D3 and D4 every pair disagrees.")
+    w(f"**Answer to H1.** On raw scores the diagnostics agree on navigation much less than on Othello (W "
+      f"{f(h1['kendall_w'])} against {f(oth['kendall_w'])}),")
+    w(f"but with competence controlled about as much ({f(h1['kendall_w_residual'])} against "
+      f"{f(oth['kendall_w_residual'])}); D1 is again a measure of")
+    w("competence, and among D2, D3 and D4 every pair disagrees.")
     w("")
     w("## H2: disagreement")
     w("")
@@ -341,6 +347,7 @@ def results_md(D: dict) -> str:
 def paper_tex(D: dict) -> str:
     s, rows = D["s"], D["rows"]
     c, h1, a3, h2, h3 = s["counts"], s["H1"], s["A3"], s["H2"], s["H3"]
+    oth = D["oth"]
     fd = s["fragility_distribution"]["relative_fragility"]
     g10, h6, g9, cf = s["G10_training_distribution_control"], s["H6_sensitivity_secondary_D4"], s["G9_secondary"], s["H3_causal_flag"]
     comp = [r["competence"] for r in rows if r["admitted"]]
@@ -363,7 +370,7 @@ def paper_tex(D: dict) -> str:
     w(r"to H3). Every model has every preregistered result (D1 to D4, the frozen fragility suite and the whole route")
     w(r"measure), and no run failed, so all three architectures are complete at the cutoff of November 24, 2026")
     w(r"(Amendment 6). Competence of the admitted models ranges from " + t(min(comp)) + " to " + t(max(comp)) +
-      " (mean " + t(st.mean(comp)) + r"), well above Othello, and rises with scale in every family")
+      " (mean " + t(st.mean(comp)) + r"), well above Othello; it rises with scale for transformers and Mamba but not for LSTMs")
     w(r"(Table~\ref{tab:navtraining}).")
     w("")
     w(r"\begin{table*}[t]")
@@ -420,10 +427,11 @@ def paper_tex(D: dict) -> str:
     w(r"hard for every zoo model: on average only " + t(allm["g9_no_illegal"]) + r" of the drives have no illegal top")
     w(r"token, against " + t(min(g9a)) + " to " + t(max(g9a)) + r" for the released anchors.")
     w("")
-    w(r"\textbf{Concordance (H1).} The diagnostics agree much less than on Othello (Table~\ref{tab:navh1}). W is " +
-      t(h1["kendall_w"]) + " " + tci(h1["kendall_w_ci"]))
-    w(r"raw and " + t(h1["kendall_w_residual"]) + " " + tci(h1["kendall_w_residual_ci"]) +
-      r" on ranks with competence removed. Tau with competence is " +
+    w(r"\textbf{Concordance (H1).} Raw agreement is much weaker than on Othello, but with competence controlled it is")
+    w(r"about the same (Table~\ref{tab:navh1}). W is " + t(h1["kendall_w"]) + " " + tci(h1["kendall_w_ci"]) + r" raw and " +
+      t(h1["kendall_w_residual"]) + " " + tci(h1["kendall_w_residual_ci"]))
+    w(r"on ranks with competence removed, against " + t(oth["kendall_w"]) + " " + tci(oth["kendall_w_ci"]) + " and " +
+      t(oth["kendall_w_residual"]) + " " + tci(oth["kendall_w_residual_ci"]) + r" on Othello. Tau with competence is " +
       ", ".join(f"{t(h1['tau_with_competence'][d])} for {d}" for d in DIAGS) + r", so the controlled D1")
     w(r"pairs are again not interpretable, and every pair among D2, D3 and D4 disagrees, raw and controlled. On the " +
       f"{a3['n_at_or_above_0.90']}")
