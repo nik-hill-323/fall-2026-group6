@@ -248,24 +248,47 @@ Note: Use Markdown Cheat Sheet download in the directory as needed.
 * [x] Anchor memory fix (#193) and anchor results
 * [x] Navigation H1 to H3 code and results (#195, #196)
 * [x] Reply to Instructor Review #10
-* [ ] Paper with navigation results on main (#200)
-* [ ] Report with navigation results
-* [ ] Interpreter cleanup (N16)
-* [ ] Poster (Nov 29), deck and 1 minute video script (Dec 1)
+* [x] Paper with navigation results on main (#203)
+* [x] Report with navigation results (#205)
+* [x] Interpreter cleanup (N16) (#207)
+* [ ] Poster (Nov 29), deck and 1 minute video script (Dec 1): poster made optional by the instructor (11-24); deck and script moved to Week 14
 ---
-## Date: Week 14 - Month Day Year 
+## Date: Week 14 - December 1, 2026
 - Topics of discussion
-    - Item1
-    - Item2
-    - Item3
+    - Instructor Review #11 (2026-11-29), the final review: navigation results and Amendment 7 into the paper and the report, a clean repo, the final deck and the videos
+    - Navigation write up merged (#199): RESULTS.md, the paper's navigation section and two figures, generated from the results
+    - Paper now covers both domains, 13 pages (#203); report updated the same way (#205)
+    - Interpreter and H4 removed from the code and docs (#207); H4 reduced to one sentence, Amendment 7 dates fixed, abstract framed as diagnostic testing of neural sequence models (#209)
+    - Merged branches deleted; 0 open PRs
+    - Dec 1 working session: deck dry run; work split for the final week
 
 - Action Items:
 
-* [ ] Action Item 1
-* [ ] Action Item 2
-* [ ] Action Item 3
-* [ ] Action Item 4
-* [ ] Action Item 5
+* [x] Navigation write up (#199)
+* [x] Paper and report with both domains (#203, #205, #209)
+* [x] Interpreter cleanup (#207)
+* [x] Progress report Week 13 (#202)
+* [x] Merged branches deleted
+* [x] 1 minute video script
+* [ ] Final presentation deck (Nikhil)
+* [ ] 6 page IJCNN version and submission (Venkatesh)
+* [ ] Reply to Instructor Review #11 (#198)
+* [ ] README and repo cleanup
+---
+
+## Date: Week 15 - December 8, 2026
+- Topics of discussion
+    - Final presentation and IJCNN 2027 submission
+    - Final deck, recorded presentation video and 1 minute video
+    - Final repo state: CI green on main, 0 open PRs, README with results and reproduction steps
+
+- Action Items:
+
+* [ ] Final presentation delivered
+* [ ] IJCNN 6 page paper submitted; confirmation e-mail received
+* [ ] Recorded video and 1 minute video uploaded
+* [ ] Blackboard uploads
+* [ ] Reply to Instructor Review #11
 ---
 - **_Add Images and Diagrams Using Excalidraw_**
   - Just draw it and then copy as png paster in the editor
