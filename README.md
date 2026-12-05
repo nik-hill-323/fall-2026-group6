@@ -134,6 +134,7 @@ See [demo/Readme.md](demo/Readme.md).
 ## Documents
 
 * Paper: [research_paper/Latex/Paper_Temp.pdf](research_paper/Latex/Paper_Temp.pdf)
+* Paper, IJCNN 2027 version (6 pages, anonymous for review): [research_paper/IJCNN/ijcnn2027.pdf](research_paper/IJCNN/ijcnn2027.pdf)
 * Report: [reports/Latex_report/Sample_Report.pdf](reports/Latex_report/Sample_Report.pdf)
 * Proposal: [reports/proposal.md](reports/proposal.md)
 * Progress reports: [reports/Progress_Report/Progress_Report.md](reports/Progress_Report/Progress_Report.md)

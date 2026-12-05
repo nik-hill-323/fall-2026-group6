@@ -21,8 +21,18 @@ June 14 to 18, 2027. Call for papers: https://ijcnn.org/2027/authors/call-for-pa
 **Format:** complete papers of no more than six (6) pages in the IEEE two-column conference proceedings format.
 
 **Template:** the IEEE conference template, IEEEtran in conference mode (`\documentclass[conference]{IEEEtran}`),
-from https://www.ieee.org/conferences/publishing/templates.html. `Latex/Paper_Temp.tex` still starts with
-`\documentclass[journal]{IEEEtran}` and moves to conference mode with the paper work.
+from https://www.ieee.org/conferences/publishing/templates.html.
+
+## Two versions of the paper
+
+| Version | Folder | Format | Pages |
+|---|---|---|---|
+| Course paper | [`Latex/`](Latex/): `Paper_Temp.tex`, `Paper_Temp.pdf` | IEEEtran journal mode, with authors | 13 |
+| IJCNN 2027 version | [`IJCNN/`](IJCNN/): `ijcnn2027.tex`, `ijcnn2027.pdf` | IEEEtran conference mode, anonymous for double blind review | 6 |
+
+The IJCNN version is cut from the course paper. Every number in it comes from the course paper or from the result
+files that paper cites, so a number is changed there first. `IJCNN/` builds on its own (`latexmk -pdf ijcnn2027.tex`)
+with its own copy of `references.bib` and, in `IJCNN/Fig/`, copies of the three figures it uses.
 
 **Course milestone:** the submission confirmation e-mail is due on December 8, 2026 (Final Presentation + Journal
 Submission), so the paper is submitted in the first week of the window, December 1 to 8.
