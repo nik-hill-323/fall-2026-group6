@@ -225,12 +225,14 @@ admitted configurations with replacement (27 on Othello, 26 on navigation) and k
 W~\cite{kendall1939w} across all four. A pair \emph{agrees} if tau is at least 0.50 and its interval excludes 0,
 \emph{disagrees} if its interval includes 0 or tau is below 0.30, and is \emph{partial} otherwise. Because every
 diagnostic may simply follow competence $c$, each pair is also tested with Kendall's partial
-tau~\cite{kendall1942partial}, \begin{equation} \tau_{xy\cdot
-c}=\frac{\tau_{xy}-\tau_{xc}\,\tau_{yc}}{\sqrt{(1-\tau_{xc}^{2})(1-\tau_{yc}^{2})}}, \end{equation} and W is
-recomputed after the competence ranks are regressed out of each diagnostic's ranks (residual ranks). A pair that
-agrees raw and disagrees after the control agrees \emph{through competence}. If tau(D1, competence) is at least 0.90,
-the controlled D1 pairs are not interpretable. As a sensitivity check, H1 is repeated on the models with competence of
-at least 0.90.
+tau~\cite{kendall1942partial},
+\begin{equation}
+    \tau_{xy\cdot c}=\frac{\tau_{xy}-\tau_{xc}\,\tau_{yc}}{\sqrt{(1-\tau_{xc}^{2})(1-\tau_{yc}^{2})}},
+\end{equation}
+and W is recomputed after the competence ranks are regressed out of each diagnostic's ranks (residual ranks). A pair
+that agrees raw and disagrees after the control agrees \emph{through competence}. If tau(D1, competence) is at least
+0.90, the controlled D1 pairs are not interpretable. As a sensitivity check, H1 is repeated on the models with
+competence of at least 0.90.
 
 \textbf{H2, disagreement.} Each model's disagreement is the standard deviation of its four rank percentiles, regressed
 on architecture, scale and training distribution. Disagreement is \emph{systematic} if a factor is significant at 0.05
