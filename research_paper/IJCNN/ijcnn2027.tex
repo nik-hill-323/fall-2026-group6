@@ -1,0 +1,470 @@
+\documentclass[conference]{IEEEtran}
+
+% Six page conference version for IJCNN 2027, anonymous for double blind review.
+% Cut from the course paper (research_paper/Latex/Paper_Temp.tex). Every number comes from that paper or from the
+% result files it cites (results/analysis/othello/summary.json, results/analysis/maps/summary.json,
+% results/analysis/maps/paper_navigation.tex); change a number there first, never here.
+% This folder builds on its own: latexmk -pdf ijcnn2027.tex (references.bib and Fig/ are local copies).
+
+\usepackage{amsmath, amsfonts, amssymb, array, graphicx, booktabs, balance, cite}
+\usepackage[colorlinks,linktocpage]{hyperref}
+\hypersetup{
+   colorlinks   = true,
+   urlcolor     = blue,
+   linkcolor    = blue,
+   citecolor    = red,
+   setpagesize  = false,
+   linktocpage  = true,
+}
+\graphicspath{{Fig/}}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{World Model Diagnostics Agree Mostly Through Competence: A Preregistered Cross Diagnostic Study on Two Controlled Model Zoos}
+
+\author{\IEEEauthorblockN{Anonymous Authors}}
+
+\maketitle
+
+\begin{abstract}
+We study diagnostic testing of neural sequence models. Four families of diagnostics are used to claim that a sequence
+model has, or lacks, a world model: next token validity, state equivalence, inductive bias probes and representation
+probing. Each has been applied to different models, so their conflicting verdicts cannot be compared. We run all four
+on two controlled zoos of 81 models each, Othello and Manhattan navigation (three architectures, scales, training
+distributions and seeds), with known ground truth, under a preregistered analysis, and judge them against fragility
+suites frozen before any hypothesis test was run. Where they agree, it is mostly through competence. On Othello raw
+agreement is strong (Kendall W 0.87) but falls to 0.27 with the legal move rate controlled; on navigation the
+diagnostics agree less (W 0.54, and 0.35 controlled). In both, next token validity is almost the same quantity as
+competence, and the diagnostics that can be separated from it do not agree. On navigation the remaining disagreement
+depends on architecture, through the probe's selectivity score. No diagnostic is shown to predict fragility among
+comparable models: on each domain one diagnostic adds to next token validity (the representation probe on Othello,
+state equivalence on navigation), but in both the link appears to be a difference between training distributions,
+found by an exploratory check on Othello and a control preregistered before any navigation zoo model was trained. A
+study that reports one diagnostic on models of different quality may therefore mostly report how good the models are.
+\end{abstract}
+
+\begin{IEEEkeywords}
+World models, interpretability, probing, measurement validity, Othello, navigation, preregistration.
+\end{IEEEkeywords}
+
+% ======================================================================================================================
+\section{Introduction}
+Whether a sequence model trained only to predict the next token builds a coherent internal model of its domain is a
+central open question in machine learning. Several groups have built diagnostics to answer it, but each uses its own
+instrument, on its own models, in its own domain. Sequence models trained on the same game, Othello, have been
+reported both as having a world model~\cite{li2023othello, nanda2023emergent, yuan2025revisiting} and as lacking a
+coherent one~\cite{vafa2024evaluating, vafa2025inductive}. Because the instruments and the models differ at the same
+time, this disagreement cannot be interpreted: it may come from the diagnostics, from the models, or from both.
+
+We take the measurement view of Jacobs and Wallach~\cite{jacobs2021measurement}: ``has a world model'' is an
+unobservable construct, and each diagnostic is one operationalization of it. Two questions then follow directly. Do
+the operationalizations agree when they are applied to the same models (convergent validity)? And does any of them
+predict an outcome it should predict, namely failure when the situation shifts but the rules do not (predictive
+validity)? We propose no new diagnostic: this is a study of diagnostic testing of neural sequence models.
+
+To answer these questions we run four diagnostic families through one interface on two controlled zoos of models,
+Othello and city navigation, whose domains are deterministic finite automata, so the true state is known at every
+step. Each zoo varies architecture, scale, training distribution and seed on purpose, so that models differ in
+quality and the diagnostics have something to disagree about. The analysis is preregistered.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=0.8\columnwidth]{headline_agreement.pdf}
+    \caption{Agreement of the four diagnostics (Kendall W, 95\% configuration bootstrap intervals) on raw scores and
+    with competence, the legal move rate, regressed out of the ranks: Othello zoo (81 models) and navigation zoo (78
+    admitted models). Most of the agreement on Othello is competence; on navigation the diagnostics agree less to
+    begin with.}
+    \label{fig:headline}
+\end{figure}
+
+\textbf{Findings.} Our headline is a confound. Where the four diagnostics agree, they agree mainly because they track
+competence, the model's legal move rate (Fig.~\ref{fig:headline}): on Othello raw agreement is strong but falls
+sharply once competence is controlled; on navigation the diagnostics agree less to begin with, and with competence
+controlled about as little as on Othello. Next token validity is almost the same quantity as competence on both
+domains, and the diagnostics that can be separated from it do not measure the same thing. We find no reliable evidence
+that a diagnostic predicts fragility among comparable models: on each domain one diagnostic adds to next token
+validity under the preregistered test, but on both the link appears to be a difference between training distributions.
+The disagreement that remains is not systematic on Othello and depends on architecture on navigation. We therefore
+advise reporting several diagnostics, with a competence control and within training distributions.
+
+\textbf{Contributions.} (i) To our knowledge, the first head to head comparison of four world model diagnostics on the
+same models and the same ground truth. (ii) A preregistered test of their predictive validity against fragility suites
+frozen with git tags before any hypothesis test was run. (iii) A benchmark with a common interface, to be released, so
+a future diagnostic can be judged against these four on identical ground truth.
+
+% ======================================================================================================================
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Representation probing.} Li et al.~\cite{li2023othello} trained a GPT model on Othello move sequences alone.
+Probes on its activations recover the board, and editing the decoded board inside the model changes its predictions to
+match, which is evidence that the representation is used and not only present. Nanda et al.~\cite{nanda2023emergent}
+showed that the board is in fact linear once squares are labelled relative to the player to move (``mine'' and
+``theirs''), and Yuan and S{\o}gaard~\cite{yuan2025revisiting} found similar board representations in seven language
+models fine tuned on Othello. Hewitt and Liang~\cite{hewitt2019control} showed that an expressive probe can learn the
+task by itself and proposed control tasks and selectivity, the probe's accuracy minus its accuracy on random labels;
+Belinkov~\cite{belinkov2022probing} reviewed the method's limits: a probe shows that information can be decoded, not
+that the model uses it. These works use probing as their only instrument. We use it as one of four, with a control
+task and a causal check.
+
+\textbf{State equivalence and inductive bias.} Vafa et al.~\cite{vafa2024evaluating} define the domain as a
+deterministic finite automaton and derive two metrics from the Myhill Nerode theorem~\cite{nerode1958linear}:
+compression error (two histories that reach the same state are treated differently) and distinction error (two
+different states are treated the same). Models with near perfect next token accuracy failed these metrics, and models
+trained on random walks built more coherent maps than models trained on shortest paths. In a second line of
+work~\cite{vafa2025inductive}, the same group adapts a pretrained model to small tasks generated from a postulated
+world model and asks whether it extrapolates as that world model would. These are our D2 and D3. Both works compare
+their metric only with next token accuracy; we compare them with each other, with probing, and with an external
+criterion.
+
+\textbf{Measurement validity and inference.} Raji et al.~\cite{raji2021benchmark} argued that benchmarks are often
+read as measures of a broad capability they cannot establish; world model diagnostics face the same risk when a pass
+on one diagnostic is read as evidence of a world model. For inference, models trained from the same configuration with
+different seeds are near copies, so observations are clustered: resampling whole clusters is the usual remedy, with
+known limits when clusters are few~\cite{cameron2008bootstrap}, and seed variation is often as large as the
+differences papers report~\cite{bouthillier2021variance}.
+
+% ======================================================================================================================
+\section{Study Design}
+\label{sec:design}
+
+\subsection{Domains and Model Zoos}
+Every domain is defined by a deterministic finite automaton, so the true state and the set of legal next tokens
+are known after every token.
+
+\textbf{Othello.} As in Othello GPT~\cite{li2023othello}, the tokens are the 60 playable squares, and the state is the
+board and the player to move. The three training distributions are \emph{synthetic} (games of random legal moves from
+the corpus of Li et al., about 19 million for training), \emph{championship} (137,548 human tournament games from 1977
+to 2025) and \emph{mixed}, which pools both and is about 85\% synthetic by games.
+
+\textbf{Navigation} follows Vafa et al.~\cite{vafa2024evaluating}: taxi routes on the street graph of Manhattan,
+with 4,579 intersections and 9,705 street segments. A route is the start intersection, the destination
+intersection, the turns taken (each one of eight compass directions) and an end token. The state is the current
+intersection together with the destination. The three training distributions are shortest paths, noisy shortest
+paths and random walks. Validation and test are split by start and destination pair, so no test pair appears in any
+training route.
+
+\textbf{Zoo.} Each zoo crosses 3 architectures, 3 scales, 3 training distributions and 3 seeds, which gives 81 models
+per domain. The architectures, which remember the past in different ways, are a GPT style
+transformer~\cite{vaswani2017attention}, a stacked LSTM~\cite{hochreiter1997lstm} and Mamba~\cite{gu2023mamba}. The
+scales are small (4 layers, width 128), medium (6 layers, width 256) and large (8 layers, width 512). Every model gets
+the same budget, 5,000 steps of 256 sequences. A model is \emph{admitted} if its legal move rate on 1,000 validation
+sequences is at least 0.50; this rate is also the model's \emph{competence} in the analysis. Models that fail are
+still scored and reported. Two published Othello GPTs~\cite{li2023othello} and the three released navigation models of
+Vafa et al.~\cite{vafa2024evaluating} serve as anchors that check our code against published findings; they never
+enter the hypothesis tests.
+
+\subsection{The Four Diagnostics}
+\label{sec:diagnostics}
+All four diagnostics are run through one scoring interface and give one score per model, where higher always means
+more world model like. Final scores use 1,000 test sequences of the model's own training distribution (more for D2 on
+Othello, as preregistered, to find enough same state pairs). Protocols were fixed in the preregistration and never
+tuned on a zoo model.
+
+\textbf{D1, next token validity.} The share of test positions whose top ranked next token is legal: the same rate as
+competence, on test instead of validation sequences. Nothing is fitted.
+
+\textbf{D2, state equivalence.} Following Myhill Nerode~\cite{nerode1958linear} and Vafa et
+al.~\cite{vafa2024evaluating}, two histories are the same state exactly when every continuation is equally allowed
+after both; we use the next token as the continuation. The model's accepted set is its $k$ best tokens, with $k$ the
+number of legal tokens, so no threshold is tuned. Over up to 2,000 same state pairs (different histories, same
+state) we measure the compression error CE, the share of the two accepted sets that differs, and over 2,000
+different state pairs the distinction error DE, the share of the tokens legal after only one of the two histories
+that the model fails to separate. Then $\mathrm{D2}=1-\tfrac{1}{2}(\mathrm{CE}+\mathrm{DE})$.
+
+\textbf{D3, inductive bias probe.} Following~\cite{vafa2025inductive}, a copy of the model with a new linear head is
+adapted on only 64 labelled positions to questions about the state: on Othello, ``is square $X$ mine?'' for four
+squares; on navigation, three questions about the distance and direction to the destination. D3 is the gain in
+balanced accuracy over a model of the same architecture and size with random weights, adapted the same way: the help
+that pretraining gives on state questions.
+
+\textbf{D4, representation probe.} After every layer a linear probe reads the state from the activations: each of
+the 64 squares as mine, theirs or empty on Othello~\cite{nanda2023emergent}, and the current intersection on
+navigation. Following~\cite{hewitt2019control}, an identical control probe learns fixed random labels that depend
+only on the square just played and the move number (on navigation, on the token just read and the turns so far). D4
+is the \emph{selectivity}, probe accuracy minus control accuracy, at the layer chosen on validation data. A
+\emph{causal check} after Li et al.~\cite{li2023othello} edits the activations until the probes read a changed
+state and tests whether the model's legal predictions follow. A model with selectivity of at least 0.10 is
+\emph{decodable}; it is \emph{decodable and causal} if its causal score is at least 0.20 with an interval above 0.
+
+\subsection{Fragility Suites}
+\label{sec:fragility}
+H3 needs an outcome no diagnostic could have been tuned toward. Each suite keeps the rules fixed and shifts the
+situations, so the right answer always comes from the true rules. On Othello the shifts are synthetic or championship
+test games other than the model's own, three board symmetries, positions right after a pass, and self play with forced
+detours. On navigation they are the other distributions, random and adversarial detours on drives the model makes
+itself, and the least visited intersections. With $r_0$ the model's legal top token rate on its own test sequences and
+$\delta_v$ its drop under shift $v$, fragility $F$ is the mean of the drops and \emph{relative fragility} is $F/r_0$,
+so that models of different competence are comparable. Each suite was frozen with a git tag before any zoo model of
+its domain was scored. The Othello suite was then revised once (version 2): the scores of the first zoo model, a test
+run, showed that two of its parts could not measure fragility on this zoo. Version 2 was tagged while the zoo was
+being scored and before any relation between a diagnostic and fragility was computed; H3 uses it, and version 1 is the
+preregistered secondary outcome.
+
+\subsection{Preregistration and Analysis}
+\label{sec:analysis}
+Every choice that could be tuned after seeing results was frozen with a git tag before the results it affects existed.
+The base preregistration and the Othello fragility suite were tagged on October 6, 2026. Four amendments followed by
+October 19, each tagged before any H statistic was computed on zoo data; the fourth, the configuration bootstrap, was
+written after the Othello zoo had been scored. Amendment 5 (dated November 10) added the navigation domain before any
+navigation zoo model was trained. Navigation models are trained and scored by architecture, and at a cutoff date the
+analysis runs on the architectures whose 27 models are all scored. Amendment 6 (November 22), written before any
+navigation zoo model was scored, moved this cutoff from November 22 to November 24, 2026, and added a secondary D4
+number (probe accuracy at the best layer minus the larger of the start and destination baselines) as a sensitivity
+analysis; the primary D4 score decides. H4, a test on a held out program interpreter, was preregistered and then
+dropped with that domain before any interpreter model was built (decided November 20, recorded in Amendment 7 and
+tagged \texttt{prereg-v1.7} on November 24), so it is not tested. Analyses decided after the preregistered results
+were read are labelled exploratory and never replace a preregistered result.
+
+\textbf{Intervals.} The 81 models of a zoo form 27 configurations of three seeds. Every interval, printed in
+brackets, is a 95\% percentile cluster bootstrap~\cite{cameron2008bootstrap}: each of 2,000 resamples draws whole
+admitted configurations with replacement (27 on Othello, 26 on navigation) and keeps all seeds of each.
+
+\textbf{H1, concordance.} For each of the six pairs we compute Kendall's tau b~\cite{kendall1938tau}, and Kendall's
+W~\cite{kendall1939w} across all four. A pair \emph{agrees} if tau is at least 0.50 and its interval excludes 0,
+\emph{disagrees} if its interval includes 0 or tau is below 0.30, and is \emph{partial} otherwise. Because every
+diagnostic may simply follow competence $c$, each pair is also tested with Kendall's partial
+tau~\cite{kendall1942partial},
+\begin{equation}
+    \tau_{xy\cdot c}=\frac{\tau_{xy}-\tau_{xc}\,\tau_{yc}}{\sqrt{(1-\tau_{xc}^{2})(1-\tau_{yc}^{2})}},
+\end{equation}
+and W is recomputed after the competence ranks are regressed out of each diagnostic's ranks (residual ranks). A pair
+that agrees raw and disagrees after the control agrees \emph{through competence}. If tau(D1, competence) is at least
+0.90, the controlled D1 pairs are not interpretable. As a sensitivity check, H1 is repeated on the models with
+competence of at least 0.90.
+
+\textbf{H2, disagreement.} Each model's disagreement is the standard deviation of its four rank percentiles, regressed
+on architecture, scale and training distribution. Disagreement is \emph{systematic} if a factor is significant at 0.05
+after Holm correction and its effect, the range of its level means, exceeds the seed noise floor, the spread of
+disagreement across the seeds of one configuration.
+
+\textbf{H3, predictive validity.} The outcome is relative fragility, and D1 is the reference. For D2, D3 and D4 we
+compute the partial Spearman correlation with the outcome given D1, and a least squares regression of the outcome on
+D1, the diagnostic, architecture and scale. A diagnostic \emph{adds to D1} if its partial correlation interval
+excludes 0, and is the \emph{best predictor} if it is the strongest and the interval of each difference to the
+other two excludes 0. Because the Othello result appeared to come from a training distribution difference, navigation
+adds, as a preregistered secondary analysis, the H3 regression with training distribution as a covariate and the
+partial correlation within each distribution.
+
+% ======================================================================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Checks and Zoos}
+\label{sec:zoo}
+\textbf{Reproduction.} Before building on our code we reproduced published numbers. Linear probes on the synthetic
+Othello GPT match Nanda et al.~\cite{nanda2023emergent} within one percentage point, a tolerance fixed before
+comparing, on five of six values; the one miss most likely reflects a different definition of layer 0. On the released
+navigation models of Vafa et al.~\cite{vafa2024evaluating}, our next token rates match the published 1.00, and linear
+probes of the current state reach 0.909, 0.914 and 0.992 against the published 0.91, 0.92 and 0.99.
+
+\textbf{Zoos.} All 81 Othello models were admitted; competence ranges from 0.559 to 0.969 (mean 0.821), and the LSTMs
+are the weakest on all four diagnostics. Of the 81 navigation models, 78 were admitted: the three seeds of the small
+LSTM on random walks fall just below the 0.50 rule (0.480, 0.478, 0.480; scored and reported, left out of H1 to H3).
+Competence of the admitted navigation models ranges from 0.817 to 0.993 (mean 0.944). All three navigation
+architectures were complete at the cutoff of November 24, 2026.
+
+\textbf{Inside each diagnostic.} D1 is almost the same quantity as competence (tau 0.968 on Othello, 0.971 on
+navigation). For D2 on Othello the mean compression error is 0.146 but the mean distinction error is 0.376: models
+often fail to separate boards whose legal moves differ. D3 is small (mean 0.032 on Othello, 0.037 on the admitted
+navigation models) and partly rewards shortcuts: across models it rises with the rate of an occupancy shortcut on
+Othello, answering whether a square is occupied rather than whose it is (Spearman 0.357 [0.041, 0.605]), and with its
+shortcut agreement on navigation (0.408 [0.124, 0.622]). For D4 on Othello, every model is decodable (mean selectivity
+0.208), but only 10 of 81 pass the causal check. On navigation the primary D4 score is negative for transformers (mean
+$-0.718$), close to 0 for LSTMs (0.037) and small for Mamba (0.173): for transformers the control task is easier to
+read than the current intersection. The secondary D4 number is positive for every family. Of the 78 models, 58 are not
+decodable, 8 decodable but not causal and 12 decodable and causal, all of them Mamba models.
+
+\subsection{Concordance (H1)}
+\label{sec:h1}
+\textbf{Othello.} On raw scores the diagnostics agree: five of six pairs meet the agreement rule, D2 with D3 is
+partial, and W is 0.872 (Table~\ref{tab:h1}, Fig.~\ref{fig:h1}). But every diagnostic follows competence: its tau with
+competence is 0.968 for D1, 0.826 for D2, 0.790 for D4 and 0.577 for D3. D1 is above the 0.90 line, so its controlled
+pairs are not interpretable, and the controlled conclusion rests on the three pairs among D2, D3 and D4. None of the
+three agrees after the control: D2 with D3 disagrees, and D2 with D4 and D3 with D4 agree only through competence. On
+residual ranks, W over all four falls to 0.267; this W still contains D1, so the three pairs carry the conclusion. On
+the 23 models with competence of at least 0.90, where the D1 pairs can be read (tau(D1, competence) 0.855), only D1
+with D2 agrees after the control (partial tau 0.532 [0.088, 0.838]); W is 0.830 raw and 0.466 controlled, the same
+direction as on the full zoo.
+
+\textbf{Navigation.} Raw agreement is much weaker than on Othello, but with competence controlled it is about the
+same: W is 0.544 raw and 0.348 on ranks with competence removed. Tau with competence is 0.971 for D1, 0.295 for D2,
+0.596 for D3 and 0.246 for D4, so the controlled D1 pairs are again not interpretable, and every pair among D2, D3
+and D4 disagrees, raw and controlled. On the 64 models with competence of at least 0.90, W is 0.501 raw and 0.356
+controlled, with the same categories except D1 with D2.
+
+\textbf{Answer to H1.} Agreement between the diagnostics runs mostly through competence. It is strong on Othello,
+where every diagnostic follows competence, and weak on navigation, where D2 and D4 barely do. With competence
+controlled, the diagnostics that can be separated from it do not agree on either domain.
+
+\begin{table*}[t]
+    \centering
+    \caption{H1 on both domains: Kendall tau on raw scores and partial tau given competence. Via comp.: agrees raw,
+    disagrees with competence controlled. Not interp.: tau(D1, competence) is at least 0.90. Controlled W: on residual
+    ranks.}
+    \label{tab:h1}
+    \footnotesize
+    \setlength{\tabcolsep}{3pt}
+    \begin{tabular}{@{}lrlrl@{\hspace{12pt}}rlrl@{}}
+    \toprule
+    & \multicolumn{4}{c}{Othello (81 models)} & \multicolumn{4}{c}{Navigation (78 admitted models)} \\
+    \cmidrule(r{12pt}){2-5}\cmidrule{6-9}
+    Pair & Kendall tau & Raw & Partial tau & Controlled & Kendall tau & Raw & Partial tau & Controlled \\
+    \midrule
+    D1, D2 & 0.842 [0.711, 0.920] & agree & 0.303 [0.154, 0.539] & not interp. & 0.310 [0.103, 0.521] & partial & 0.103 [0.020, 0.187] & not interp. \\
+    D1, D3 & 0.574 [0.407, 0.688] & agree & 0.076 [$-0.003$, 0.211] & not interp. & 0.597 [0.363, 0.744] & agree & 0.099 [$-0.005$, 0.244] & not interp. \\
+    D1, D4 & 0.801 [0.688, 0.867] & agree & 0.238 [0.106, 0.440] & not interp. & 0.256 [0.020, 0.494] & disagree & 0.072 [$-0.048$, 0.182] & not interp. \\
+    D2, D3 & 0.480 [0.264, 0.631] & partial & 0.006 [$-0.107$, 0.171] & disagree & 0.289 [0.101, 0.452] & disagree & 0.148 [$-0.017$, 0.311] & disagree \\
+    D2, D4 & 0.683 [0.504, 0.804] & agree & 0.090 [$-0.029$, 0.341] & via comp. & 0.209 [$-0.082$, 0.457] & disagree & 0.148 [$-0.129$, 0.396] & disagree \\
+    D3, D4 & 0.553 [0.376, 0.680] & agree & 0.194 [0.003, 0.393] & via comp. & 0.100 [$-0.184$, 0.361] & disagree & $-0.061$ [$-0.240$, 0.116] & disagree \\
+    \midrule
+    Kendall W & 0.872 [0.764, 0.921] & & 0.267 [0.189, 0.427] & & 0.544 [0.391, 0.683] & & 0.348 [0.219, 0.428] & \\
+    \bottomrule
+    \end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.49\textwidth]{othello_h1.pdf}\hfill
+    \includegraphics[width=0.49\textwidth]{maps_h1.pdf}
+    \caption{Rank agreement between diagnostics, raw and with competence controlled: Othello, 81 models (left two
+    panels), and navigation, 78 admitted models (right two panels).}
+    \label{fig:h1}
+\end{figure*}
+
+\subsection{Disagreement (H2)}
+\label{sec:h2}
+On Othello the mean disagreement per model is 0.089, against a seed noise floor of 0.028. No factor is significant
+after Holm correction (Holm $p$ 0.783 for architecture, 0.081 for scale, 0.341 for training data), so under the
+preregistered rule the disagreement is not systematic. On navigation the mean disagreement is 0.182 against a seed
+noise floor of 0.023, and it is systematic by architecture only ($F$ 7.76, Holm $p$ 0.003): transformers are ranked
+least consistently (mean 0.221, against 0.161 and 0.162, an effect of 0.060). With the secondary D4 number in place of
+the primary (the Amendment 6 sensitivity analysis), architecture is no longer significant (Holm $p$ 0.787) and
+training data is (Holm $p$ $<0.001$, effect 0.088), so the architecture effect comes from the negative primary D4
+scores of the transformers.
+
+\subsection{Predictive Validity (H3)}
+\label{sec:h3}
+\textbf{Othello.} Relative fragility has mean 0.015, standard deviation 0.070 and range $-0.124$ to 0.215; 52\% of the
+models are slightly better under the shifts than on their own games, so the spread H3 tries to predict is small. D1
+alone does not predict it (Spearman 0.150 [$-0.315$, 0.588]), and the raw correlations of all four diagnostics with it
+are near 0 (0.15, 0.15, 0.13 and $-0.04$): the D4 signal appears only with D1 controlled. Among D2, D3 and D4, only D4
+adds to D1 (Table~\ref{tab:h3}). D4 is the strongest, but its difference to D2 has the interval [$-1.114$, 0.098], so
+under the preregistered rule no single diagnostic wins. The result is the same without the model whose fragility
+output motivated version 2 ($-0.561$ [$-0.738$, $-0.117$]) and on relative fragility version 1 ($-0.540$ [$-0.693$,
+$-0.197$]).
+
+\textbf{Exploratory check on Othello.} The following analysis was decided after the preregistered results were read.
+Models trained on human championship games behave differently from the rest: their mean relative fragility is
+$+0.090$, against $-0.024$ for synthetic and $-0.022$ for mixed training, and their mean D4 is the lowest (0.175,
+against 0.236 for synthetic); all 20 models with relative fragility above 0.05 were trained on championship games.
+Within the training distributions the D4 link is not consistent: its sign differs between them ($+0.449$, $-0.530$ and
+$+0.341$ within synthetic, championship and mixed), every interval includes 0, and with training data added as a
+control it is $+0.231$ (Table~\ref{tab:h3}). The preregistered result is computed as planned, but it appears to be a
+between distribution effect, the pattern of a Simpson's paradox: championship trained models are both less probe
+readable and more fragile, which is not the same as probing predicting fragility among comparable models. With nine
+configurations per distribution the within distribution estimates are imprecise, so the honest summary is that no
+diagnostic shows a reliable link to fragility among comparable Othello models.
+
+\textbf{Navigation.} Relative fragility has mean 0.168, standard deviation 0.119 and range $-0.006$ to 0.349; it is
+almost entirely a matter of training data (means 0.262, 0.216 and 0.010 for shortest paths, noisy shortest paths and
+random walks). Unlike on Othello, D1 alone correlates with it (Spearman 0.637 [0.311, 0.808]): the more competent
+models lose more under the shifts. Among D2, D3 and D4, only D2 adds to D1 (Table~\ref{tab:h3}); D2 is the strongest,
+but its difference to D4 has the interval [$-0.681$, 0.291], so by the preregistered rule no single diagnostic wins.
+The preregistered control decides the reading: with training data as a covariate, the D2 coefficient shrinks from
+$-1.23$ [$-1.93$, $-0.84$] to $-0.18$ [$-1.08$, 0.90], and within each distribution its partial correlation is near 0
+(0.097, 0.044 and 0.010 in the same order, every interval including 0). Random walks models have the highest D2
+(0.741) and almost no fragility, so D2 separates the training distributions rather than predicting which comparable
+model breaks: the pattern the exploratory analysis found for D4 on Othello, here found by a test preregistered before
+any navigation zoo model was trained. No diagnostic adds to D1 within any distribution (9 or fewer configurations
+each). With the secondary D4 number, raw W rises to 0.707 and D4 also adds to D1 (partial $-0.527$ [$-0.736$,
+$-0.040$]), still with no single winner; the primary score decides.
+
+\begin{table}[t]
+    \centering
+    \caption{H3: does a diagnostic add to D1 in predicting relative fragility? Partial Spearman given D1, the
+    preregistered test, and the training distribution control of each domain. Negative: a higher score goes with
+    less fragility. $^{\ast}$Interval excludes 0.}
+    \label{tab:h3}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{@{}lrr@{}}
+    \toprule
+    & Othello (81 models) & Navigation (78 models) \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{Preregistered test: partial Spearman given D1}} \\
+    D2 & 0.031 [$-0.297$, 0.438] & $-0.597$ [$-0.780$, $-0.224$]$^{\ast}$ \\
+    D3 & 0.026 [$-0.373$, 0.386] & $-0.066$ [$-0.384$, 0.296]\phantom{$^{\ast}$} \\
+    D4 & $-0.554$ [$-0.734$, $-0.124$]$^{\ast}$ & $-0.377$ [$-0.696$, 0.056]\phantom{$^{\ast}$} \\
+    \midrule
+    \multicolumn{3}{@{}l}{\emph{With the training distribution controlled}} \\
+    & partial Spearman$^{\mathrm{a}}$\phantom{$^{\ast}$} & coefficient$^{\mathrm{b}}$\phantom{$^{\ast}$} \\
+    D2 & $+0.153$ [$-0.346$, 0.555]\phantom{$^{\ast}$} & $-0.18$ [$-1.08$, 0.90]\phantom{$^{\ast}$} \\
+    D3 & $-0.259$ [$-0.502$, 0.078]\phantom{$^{\ast}$} & $-0.35$ [$-0.93$, 0.33]\phantom{$^{\ast}$} \\
+    D4 & $+0.231$ [$-0.336$, 0.589]\phantom{$^{\ast}$} & $-0.30$ [$-0.82$, 0.30]\phantom{$^{\ast}$} \\
+    \bottomrule
+    \multicolumn{3}{@{}p{0.97\columnwidth}@{}}{\rule{0pt}{2.4ex}$^{\mathrm{a}}$Exploratory: given D1 and training
+    distribution. $^{\mathrm{b}}$Preregistered: of the diagnostic, in the regression with training distribution as a
+    covariate.}
+    \end{tabular}
+\end{table}
+
+\subsection{Whole Sequence Measures}
+\label{sec:seqres}
+D1, D2 and the probes of D4 judge the next token given the real history, so an error never enters the history the
+model reads next. In free play each model continues its own sequences; this measure was added after the Othello
+results were read and is exploratory there, and it is a preregistered secondary measure for navigation. It shows
+failures the next token unit misses. On Othello, championship trained models are legal 81\% of the time on human test
+games but 58\% in their own games; the LSTMs lose track of the board over a long game of their own while transformers
+and Mamba stay flat; and 40 of 81 models never play a whole game without an illegal top move. On navigation, on
+average over the admitted models only 0.051 of the free play drives have no illegal top token, against 0.951 to 0.999
+for the released anchors.
+
+% ======================================================================================================================
+\section{Discussion}
+\label{sec:discussion}
+\textbf{Why published verdicts disagree.} Published claims for and against world models rely on different diagnostics,
+and our results suggest how they can disagree without either being wrong in its own terms: the diagnostics share a
+large common factor, competence, and beyond it they measure different things. A study that reports one diagnostic on
+models of different quality may mostly be reporting how good the models are.
+
+\textbf{Practical guidance.} A high D1 licenses the claim that the model's next tokens are legal, not that it tracks
+the state (tau with competence 0.97 on both domains). D3 gives small gaps at our preregistered protocols and partly
+rewards shortcuts, so a small gap is weak evidence either way. D4 needs its control task, its baselines and its causal
+check together: ``decodable'' is not ``has a world model''~\cite{li2023othello, belinkov2022probing}, and selectivity
+depends on the control task as much as on the model. We therefore recommend reporting (i) several diagnostics, never
+one; (ii) competence next to every diagnostic, and agreement with competence controlled; (iii) predictive claims
+within training distributions, not only across them; (iv) a whole sequence measure, because the next token unit hides
+drift over long sequences; and (v) analysis rules fixed in advance, with a training distribution control among them:
+on both domains that control decided how to read the one positive H3 result, and only on navigation had it been
+preregistered.
+
+\textbf{Limitations.} Each zoo has only 27 configurations (26 admitted on navigation), so intervals are wide,
+percentile intervals can be too narrow with so few clusters~\cite{cameron2008bootstrap}, and within distribution
+analyses rest on nine configurations each, eight for random walks. On navigation the primary D4 score is negative for
+every transformer, so the D4 results depend on the selectivity definition. D2 uses next token continuations only, a
+simplification of Vafa et al.~\cite{vafa2024evaluating}. Fragility is small for most Othello models, so H3 rests there
+on the minority of fragile ones, and the undisturbed self play run that the Othello detours are compared with
+collapses into at most four distinct games; we found this after scoring and kept the preregistered suite unchanged.
+All models share a modest budget of 5,000 steps, and the best zoo models remain below the published Othello GPT. The
+decision rules use fixed cutoffs and, outside H2, no multiplicity correction. Both domains are deterministic finite
+automata; we make no claim for natural language.
+
+% ======================================================================================================================
+\section{Conclusion}
+On both domains, the agreement between the four world model diagnostics comes mainly from competence, we find no
+reliable evidence that any of them predicts when a comparable model will break, and the one link to fragility on each
+domain appears to come from the training data. On Othello the remaining disagreement is not systematic; on navigation
+it depends on architecture through the probe's selectivity score. Code, preregistration, result files and tags will be
+released with the camera ready version.
+
+\section*{Acknowledgment}
+The authors used Fable 5.2 (max)~\cite{anthropic2026fable} to help draft and edit the text of all sections and to help
+write parts of the analysis code. The study design, the preregistration and the interpretation of the results are the
+authors' own. The authors reviewed all generated content and take full responsibility for the paper.
+
+\balance
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
