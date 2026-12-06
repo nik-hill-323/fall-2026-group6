@@ -67,9 +67,8 @@ models, 58 are not decodable, 8 decodable but not causal and 12 decodable and ca
 hard for every zoo model: on average only 0.051 of the drives have no illegal top
 token, against 0.951 to 0.999 for the released anchors.
 
-\textbf{Concordance (H1).} Raw agreement is much weaker than on Othello, but with competence controlled it is
-about the same (Table~\ref{tab:navh1}). W is 0.544 [0.391, 0.683] raw and 0.348 [0.219, 0.428]
-on ranks with competence removed, against 0.872 [0.764, 0.921] and 0.267 [0.189, 0.427] on Othello. Tau with competence is 0.971 for D1, 0.295 for D2, 0.596 for D3, 0.246 for D4, so the controlled D1
+\textbf{Concordance (H1).} The diagnostics agree weakly even on raw scores (Table~\ref{tab:navh1}). W is 0.544 [0.391, 0.683] raw and 0.348 [0.219, 0.428]
+on ranks with competence removed, modestly above the 0.25 expected by chance (exploratory permutation $p$ 0.005); on Othello the same values are 0.872 and 0.267, the second at chance. Tau with competence is 0.971 for D1, 0.295 for D2, 0.596 for D3, 0.246 for D4, so the controlled D1
 pairs are again not interpretable, and every pair among D2, D3 and D4 disagrees, raw and controlled. On the 64
 models with competence of at least 0.90, W is 0.501 raw and 0.356 controlled, with the same categories except D1 with D2.
 
@@ -98,7 +97,32 @@ models with competence of at least 0.90, W is 0.501 raw and 0.356 controlled, wi
 systematic by architecture ($F$ 7.76, Holm $p$ 0.003, effect 0.060): transformers are ranked least consistently (0.221, against 0.161 and 0.162). Scale (Holm $p$ 0.222) and training
 data (Holm $p$ 0.091) are not. With the secondary D4 number in place of the primary (the
 Amendment 6 sensitivity analysis), architecture is no longer significant (Holm $p$ 0.787) and training data is (Holm $p$ $<0.001$, effect 0.088),
-so the architecture effect comes from the negative primary D4 scores of the transformers.
+so the architecture effect comes from the negative primary D4 scores of the transformers
+(Table~\ref{tab:navd4}).
+
+\begin{table}[t]
+    \centering
+    \caption{Navigation D4, primary (probe selectivity) and secondary (Amendment 6: probe accuracy minus the larger
+    of the start and destination baselines), side by side: mean [range] by architecture, and the H1 and H2 results
+    with each. The primary score decides.}
+    \label{tab:navd4}
+    \footnotesize
+    \setlength{\tabcolsep}{2pt}
+    \begin{tabular}{lrr}
+    \toprule
+    & Primary D4 & Secondary D4 \\
+    \midrule
+    Transformer (27) & $-0.718$ [$-0.906$, $-0.483$] & 0.215 [0.020, 0.480] \\
+    LSTM (24) & 0.037 [$-0.047$, 0.185] & 0.161 [0.020, 0.330] \\
+    Mamba (27) & 0.173 [0.005, 0.384] & 0.293 [0.058, 0.531] \\
+    \midrule
+    W, raw & 0.544 & 0.707 \\
+    W, controlled & 0.348 & 0.400 \\
+    H2 architecture, Holm $p$ & 0.003 & 0.787 \\
+    H2 training data, Holm $p$ & 0.091 & $<0.001$ \\
+    \bottomrule
+    \end{tabular}
+\end{table}
 
 \textbf{Predictive validity (H3).} Relative fragility has mean 0.168, standard deviation 0.119 and range $-0.006$ to 0.349; it is
 almost entirely a matter of training data (mean 0.262 for shortest paths, 0.216 for noisy shortest paths, 0.010 for random walks).
@@ -173,6 +197,7 @@ significance. This preregistered secondary result is reported and used in no dec
 is also the least fragile (0.011, against 0.334 for shortest paths), the same order by
 training data as in the zoo (Table~\ref{tab:navanchors}).
 
-\textbf{Answer for navigation.} The diagnostics mostly disagree; D1 again measures competence; the remaining
+\textbf{Answer for navigation.} The diagnostics agree weakly even on raw scores and only modestly above chance
+with competence controlled; D1 again measures competence; the remaining
 disagreement depends on architecture through the primary D4 score; and the one diagnostic that adds to D1 in
 predicting fragility does so only between training distributions, as the preregistered control shows.

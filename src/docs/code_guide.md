@@ -12,6 +12,7 @@ they give the whole picture. Use the other sections to look things up.
 | [5](#5-every-file-in-src) | What does each file in `src/` do? |
 | [6](#6-how-to-run-each-step) | What command runs each step? |
 | [7](#7-things-that-surprise-people) | What is easy to get wrong? |
+| [8](#8-navigation-manhattan-routes) | How does the navigation domain differ, and which files run it? |
 
 Words used throughout:
 
@@ -507,6 +508,12 @@ them all, and `write_outputs` and `_figures` save them. Every interval comes fro
 `smoke`. It refuses to run if anything under `src/` is uncommitted (`uncommitted_code`), so the commit a result records
 is the code that produced it.
 
+**`exploratory_review.py`** holds the checks written after Dr. Jafari's review of the paper (December 2026), not
+preregistered: the chance level of Kendall's W (`w_chance`), seed repeatability (`seed_repeatability`), D4 within the
+championship models (`championship_d4`), H3 without the detour variants (`no_detour`) and the probe limits
+(`probe_limits_othello`, `probe_limits_maps`). It reads only committed result files, reuses the statistics of
+`hypotheses.py`, and writes `results/analysis/exploratory_review.json`. The navigation files are in Section 8.
+
 ### `src/shellscripts/`
 
 **`fetch_othello_data.sh`** downloads the synthetic games, the Othello GPT weights and the WTHOR archive into `~/artifacts`.
@@ -683,3 +690,192 @@ The zoo transformers drop sharply at move 60, while the anchors do not. Includin
 free play rate by 0.003 on average, and by 0.012 at most. The full game rate is probably affected more, because one
 illegal move 60 fails the whole game. The stored results do not keep enough per game detail to measure that without a
 rerun.
+
+
+## 8. Navigation (Manhattan routes)
+
+The second domain follows Vafa et al. (2024): a model reads a taxi route through Manhattan, one turn at a time, and
+predicts the next turn. The pipeline is the Othello one from Section 1, with the same three architectures, the same
+scales and budget (`run_matrix.py`), the same `ZooModel` interface and the same result format. This section covers
+only what is different. The design, and every decision behind the numbers, is in `src/docs/navigation_design.md`;
+the protocol is Amendments 5 to 7 of `reports/preregistration.md`.
+
+Words used in this section:
+
+* **Route:** the tokens `start destination turn turn ... turn end`. A turn is one of 8 compass directions (N, NE, E,
+  SE, S, SW, W, NW) and moves the car along one street to the next intersection. A route is at most 99 tokens
+  (`MAX_TOKENS`), so at most 96 turns.
+* **Intersection:** one of the 4,579 nodes of the map (`maps_edges.csv`, 9,705 street segments). 17 are dead ends.
+* **Distributions:** `shortest_paths`, `noisy_shortest_paths`, `random_walks` (Vafa's three training sets).
+* **Model id:** `maps_{arch}_{scale}_{distribution}_s{seed}`, for example `maps_transformer_small_shortest_paths_s0`.
+* **Pilots:** 9 small models with seed 100, trained and scored before the zoo to fix the rules (Amendment 5, G2).
+  Their results go to `results/pilot_training/` and `results/pilot_scoring/`, which the analysis never reads.
+* **Anchors:** Vafa's three released models, `maps_vafa_shortest_paths`, `maps_vafa_noisy_shortest_paths`,
+  `maps_vafa_random_walks`. They are scored for description only and never enter an H statistic (G11).
+* **True state:** (current intersection, destination). **Legal next set:** the turns that exist at the current
+  intersection, plus `end` when the car is at the destination.
+
+### 8.1 The path of one navigation model
+
+| Step | File | What it does | Writes |
+|---|---|---|---|
+| Map and data (once) | `src/domains/maps_build.py` | Exports the map from Vafa's data, splits held out routes into val and test by start and destination pair, draws a 2,000,000 route training cache per distribution, records sha256 of every file | `maps_edges.csv`, `maps_coordinates.csv`, `maps_data_manifest.json`; data in `~/artifacts/maps` |
+| Fixed definitions (once) | `src/domains/maps_tasks.py` | The D3 task labels and shortcut rules, and the least visited intersections of the fragility suite, fixed from the data before any model existed | `results/prereg/maps_amendment5_numbers.json`, `maps_rare_intersections.json` |
+| Training | `src/zoo/train.py --domain maps`, `maps_train_slice.sh`, `maps_zoo_overnight.sh` | Trains one model on its distribution's cache | `outputs/zoo/<id>/`, `results/zoo_training/<id>.json` |
+| Scoring | `src/diagnostics/navigation.py`, D1 to D4, `src/fragility/maps.py`, `src/analysis/whole_route_maps.py`, `maps_score_slice.sh` | D1 to D4, the fragility suite and the whole route measure | `results/D1_next_token/` ... `results/fragility_maps/`, `results/whole_route_maps/` |
+| Analysis | `src/analysis/hypotheses_maps.py` | H1 to H3 with the Othello statistics code | `results/analysis/maps/` |
+| Results in words | `src/analysis/results_maps_report.py` | Writes the navigation text and tables from the result files | `RESULTS.md`, `paper_navigation.tex` |
+
+### 8.2 The domain: `maps.py`, `maps_build.py`, `maps_tasks.py`
+
+**`maps.py`** is the one source of truth for the map, the tokens, the true state and the data, as `othello.py` is for
+Othello. Every navigation file imports it; nothing keeps its own copy of the map. Tokens:
+
+| Tokens | Meaning |
+|---|---|
+| 0 | padding |
+| 1 to 4,579 | intersections, in increasing OpenStreetMap id order |
+| 4,580 to 4,587 | the turns N NE E SE S SW W NW |
+| 4,588 | end |
+
+So the vocabulary is 4,589 tokens. Always convert with `token_of_node` and `node_of_token`; an intersection's token
+is not its OpenStreetMap id.
+
+Positions work as in Section 2: position p means "the model has read tokens 0 to p and predicts token p + 1". A model
+reads at most 98 tokens (`N_CTX`). The scored positions are 1 to length - 2: every prediction of a turn or of `end`.
+Position 0 (predicting the destination) is never scored or trained, because the destination is a random intersection.
+`train_targets` sets that target to padding, so training and every diagnostic use exactly the same positions (a test
+checks this).
+
+Main functions: `encode`, `decode`, `legal_next`, `replay`, `build` (every route replayed into tokens, scored
+positions, current intersection and legal next set per position), `is_legal`, `legal_rate` (the D1 rule),
+`turn_distance`, `coordinates`, `safe_moves`, `load_distribution`, `load_pairs`, `verify_data`.
+
+**`maps_build.py`** builds the data once, in four steps: `export-map`, `splits`, `cache`, `manifest`. It drops
+shortest path routes that use one of the 39 streets the canonical map does not have, random walks longer than 99
+tokens, and training routes whose start and destination pair is a val or test pair. `splits`, `cache` and `manifest`
+refuse to run while `src/` has uncommitted changes, so the manifest records the code that built the data.
+
+**`maps_tasks.py`** fixes, from the data alone, the D3 tasks (T1: destination at most 10 turns away; T2: at most
+823.9 m away; T3: current intersection north of the destination; T4: east of it) and their shortcut rules, and the
+least visited intersections of the fragility suite. T3 was dropped by the drop rule because its shortcut reaches 0.92.
+
+### 8.3 Training: `train.py --domain maps` and the slice scripts
+
+The same `train.py` trains navigation models. With `--domain maps`, `build_model` gives the model a vocabulary of
+4,589 and a position table of 98; with the default `--domain othello` every Othello model is built exactly as before.
+Three things differ in training:
+
+* the cache is `uint16` on disk and is converted to `int64` per batch;
+* the loss covers turns and `end` only (`maps.train_targets`);
+* routes differ in length, so the loss is summed over each chunk and divided once by the scored tokens of the whole
+  batch. Micro batching then gives exactly the full batch gradient (`test_zoo_train_maps.py`).
+
+`evaluate_maps` gives competence: the legal rate on the same 1,000 validation routes for every model.
+
+A full budget run on real data must be a zoo model of `models.csv` or one of the 9 pilots, from committed code. A zoo
+model also needs the tag `prereg-v1.5` and all 9 pilot records.
+
+**`maps_train_slice.sh`** trains one slice of `src/docs/maps_zoo_slices.csv` (`p1` to `p4` for pilots, `1` to `4` for
+the zoo), with the frozen budget of 5,000 steps at batch 256. A model that runs out of GPU memory is retried with half
+the micro batch, down to 16. A model that already has a training record is skipped.
+
+**`maps_zoo_overnight.sh`** ran one zoo slice unattended in the order G12 fixes: all transformers, then all LSTMs,
+then all Mamba models, waiting for the other machines' records between architectures.
+
+### 8.4 Scoring
+
+**`src/diagnostics/navigation.py`** holds what every navigation scorer shares, so no scorer has its own copy:
+
+* which models are navigation models (`zoo_ids`, `pilot_ids`, `kind`);
+* `load`, which checks a zoo model's or pilot's checkpoint against `checkpoint_sha256` in its training record;
+* the gates (`check_can_score`): zoo models are refused until the tags `prereg-v1.5` and `maps-fragility-v1` both
+  exist, and results are saved only from committed code;
+* `results_dir`, which sends pilot results to `results/pilot_scoring/`;
+* `routes` (data checked against the manifest), `correct_at`, `top_tokens`, `legal_token_mask`.
+
+Each diagnostic file has a navigation branch: its `score` hands a navigation model to `score_maps`. In short:
+
+| Diagnostic | Navigation version |
+|---|---|
+| D1 (`d1/next_token.py`) | Share of scored positions where the top token is legal (`maps.legal_rate`), on 1,000 test routes of the model's own distribution |
+| D2 (`d2/state_equiv.py`) | Route prefixes with the same (intersection, destination) should get the same accepted set; prefixes with different legal next sets should not |
+| D3 (`d3/inductive_bias.py`) | Tasks T1, T2, T4, adapted on 64 validation routes; a shortcut check and a PySR fit from 7 inputs |
+| D4 (`d4/representation_probe.py`) | Linear probe of the current intersection (4,579 classes) per layer, a control probe, and the causal check (move the reading to a neighbouring intersection) |
+
+**`src/fragility/maps.py`** is the navigation fragility suite (`maps-fragility-v1`), seven drops against the in
+distribution legal rate: two cross distribution drops, four detour drops (random and adversarial, p = 0.1 and 0.5,
+against the undetoured drive) and one least visited drop with a matched baseline. The pilot rule excluded none of
+them (`EXCLUDED_BY_PILOT_RULE = []`). Relative fragility = mean drop / in distribution legal rate. The suite is frozen
+by a hash; do not edit it.
+
+**`src/analysis/whole_route_maps.py`** is the whole route measure (G9): teacher forced, then free play, where the
+model drives itself from start to destination and its moves are drawn only from legal turns. It is the navigation
+version of `sequence_othello.py`, but preregistered.
+
+**`src/diagnostics/maps_reproduce_vafa.py`** is the reproduction gate (N2): our code must reproduce Vafa et al.'s
+next token rate and current state probe on their three released models before any zoo model is scored. Results are
+in `results/reproduction/maps/`; `src/docs/navigation_reproduction.md` explains it. `HFGPT2Model` in `interface.py`
+puts their models behind our tokens.
+
+**`maps_score_slice.sh`** scores one slice of `src/docs/maps_score_slices.csv` (or `pilots`): it copies a missing
+checkpoint from S3, runs D1, D2, D4, fragility, G9 and D3 (D3 last, because PySR is the slowest), skips results that
+already exist, and logs timings. `JOBS=...` runs only some jobs.
+
+### 8.5 Analysis: `hypotheses_maps.py` and `results_maps_report.py`
+
+**`hypotheses_maps.py`** runs H1 to H3 on navigation. It calls the Othello statistics in `hypotheses.py` (Section 5)
+on the navigation rows and adds only what Amendments 5 to 7 add:
+
+* G12: a model is scored when D1 to D4, fragility and G9 all have a result file, and an architecture counts when all
+  27 of its models are scored;
+* G10: the training distribution control for H3 (a regression with distribution as a covariate, and the partial
+  Spearman within each distribution), and the same on Othello, labelled exploratory;
+* H6: H1 to H3 again with the secondary D4 number (probe accuracy minus the larger of the start and destination
+  baselines);
+* G9 secondary, the D3 shortcut check and the anchors (description only).
+
+It writes `results/analysis/maps/summary.json`, `model_table.csv`, `h1_pairs.csv`, `h3.csv`, `anchors.csv`,
+`master_table.csv`, the fragility figure, and `results/analysis/othello/training_distribution_control.json`.
+
+**`results_maps_report.py`** turns those files into words: `results/analysis/maps/RESULTS.md` and
+`paper_navigation.tex`, which the report `\input`s and the paper pastes. Every number is read from the result files.
+**To change the navigation wording, edit this script and rerun it, never the two output files by hand**; then check
+with `git diff` that only the wording changed. It also reads `results/analysis/exploratory_review.json` (written by
+`exploratory_review.py`, Section 5) for the chance level of W.
+
+### 8.6 How to run each navigation step
+
+On the EC2, from the repo root, inside tmux, with the environment active. Data and models are needed for every step
+but the last two.
+
+```bash
+python src/domains/maps_build.py splits      # once; also export-map, cache, manifest (see the docstring)
+python src/domains/maps_tasks.py             # once
+bash src/shellscripts/maps_train_slice.sh 1  # a zoo slice: 1, 2, 3 or 4; pilots: p1 to p4
+bash src/shellscripts/maps_score_slice.sh 1  # a scoring slice, or pilots
+```
+
+Anywhere, no GPU, from the committed result files:
+
+```bash
+python src/analysis/hypotheses_maps.py
+python src/analysis/results_maps_report.py
+```
+
+Tests (no route data needed, but `requirements.txt` must be installed, including `mambapy`): `python3 -m pytest src/tests/test_maps_domain.py src/tests/test_zoo_train_maps.py
+src/tests/test_navigation_scoring.py src/tests/test_hypotheses_maps.py -q`. The other navigation tests are
+`test_maps_tasks.py`, `test_maps_anchors.py`, `test_d1_maps.py` to `test_d4_maps.py`, `test_maps_fragility.py` and
+`test_whole_route_maps.py`.
+
+### 8.7 What is easy to get wrong on navigation
+
+* **Tokens are not OpenStreetMap ids.** Convert with `token_of_node` and `node_of_token`.
+* **Position 0 is not scored.** The destination is random, so it is never a target. If you write a new scorer, use
+  `maps.build(...)["score"]`, not every position.
+* **Pilots never go in the analysis.** Their results live in `results/pilot_scoring/` on purpose.
+* **The gates.** Zoo models need the tags `prereg-v1.5` and `maps-fragility-v1` (`git fetch --tags`).
+* **The 1.5B anchors.** Two of Vafa's models are too large for D3 on the A10G (they are reported as skipped), and run
+  the other jobs with smaller batches (memory only; the scores are the same).
+* **Generated files.** `RESULTS.md` and `paper_navigation.tex` for navigation are written by
+  `results_maps_report.py`. The Othello `RESULTS.md` is written by hand.

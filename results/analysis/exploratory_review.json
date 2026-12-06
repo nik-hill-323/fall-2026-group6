@@ -1,0 +1,460 @@
+{
+ "note": "Exploratory checks requested in the instructor's review of the paper draft (2026-12-02); not preregistered; they never replace a preregistered result.",
+ "2_w_chance": {
+  "othello": {
+   "n_models": 81,
+   "m_rankings": 4,
+   "expected_W_independent": 0.25,
+   "raw": {
+    "W": 0.871525,
+    "null_mean": 0.24945,
+    "null_95th_percentile": 0.306071,
+    "p_permutation": 0.0005
+   },
+   "competence_controlled": {
+    "W": 0.266661,
+    "null_mean": 0.249478,
+    "null_95th_percentile": 0.307065,
+    "p_permutation": 0.302849
+   }
+  },
+  "maps": {
+   "n_models": 78,
+   "m_rankings": 4,
+   "expected_W_independent": 0.25,
+   "raw": {
+    "W": 0.544035,
+    "null_mean": 0.249703,
+    "null_95th_percentile": 0.308667,
+    "p_permutation": 0.0005
+   },
+   "competence_controlled": {
+    "W": 0.347608,
+    "null_mean": 0.249692,
+    "null_95th_percentile": 0.309379,
+    "p_permutation": 0.004998
+   }
+  }
+ },
+ "3_seed_repeatability": {
+  "othello": {
+   "n_configurations": 27,
+   "seeds_per_configuration": 3,
+   "icc_competence_controlled_ranks": {
+    "D1": {
+     "icc": 0.322561,
+     "ci": [
+      -0.017303,
+      0.519773
+     ]
+    },
+    "D2": {
+     "icc": 0.933903,
+     "ci": [
+      0.852212,
+      0.958898
+     ]
+    },
+    "D3": {
+     "icc": 0.660168,
+     "ci": [
+      0.41777,
+      0.793338
+     ]
+    },
+    "D4": {
+     "icc": 0.916899,
+     "ci": [
+      0.850135,
+      0.952271
+     ]
+    }
+   },
+   "icc_raw_ranks": {
+    "D1": {
+     "icc": 0.993469,
+     "ci": [
+      0.985936,
+      0.996997
+     ]
+    },
+    "D2": {
+     "icc": 0.993366,
+     "ci": [
+      0.985703,
+      0.997464
+     ]
+    },
+    "D3": {
+     "icc": 0.877484,
+     "ci": [
+      0.774801,
+      0.92852
+     ]
+    },
+    "D4": {
+     "icc": 0.992082,
+     "ci": [
+      0.984737,
+      0.995673
+     ]
+    }
+   },
+   "disagreement": {
+    "mean": 0.088603,
+    "seed_noise_floor": 0.027816,
+    "ratio": 3.185325,
+    "factors_holm_p": {
+     "arch": 0.782941,
+     "scale": 0.081337,
+     "distribution": 0.341265
+    }
+   }
+  },
+  "maps": {
+   "n_configurations": 26,
+   "seeds_per_configuration": 3,
+   "icc_competence_controlled_ranks": {
+    "D1": {
+     "icc": 0.196888,
+     "ci": [
+      -0.126881,
+      0.478771
+     ]
+    },
+    "D2": {
+     "icc": 0.959418,
+     "ci": [
+      0.901659,
+      0.984945
+     ]
+    },
+    "D3": {
+     "icc": 0.686493,
+     "ci": [
+      0.222177,
+      0.869244
+     ]
+    },
+    "D4": {
+     "icc": 0.987834,
+     "ci": [
+      0.974079,
+      0.994667
+     ]
+    }
+   },
+   "icc_raw_ranks": {
+    "D1": {
+     "icc": 0.962512,
+     "ci": [
+      0.901201,
+      0.992331
+     ]
+    },
+    "D2": {
+     "icc": 0.958199,
+     "ci": [
+      0.908944,
+      0.982138
+     ]
+    },
+    "D3": {
+     "icc": 0.895065,
+     "ci": [
+      0.78261,
+      0.953693
+     ]
+    },
+    "D4": {
+     "icc": 0.985306,
+     "ci": [
+      0.967664,
+      0.993595
+     ]
+    }
+   },
+   "disagreement": {
+    "mean": 0.181987,
+    "seed_noise_floor": 0.02341,
+    "ratio": 7.7739,
+    "factors_holm_p": {
+     "arch": 0.002684,
+     "scale": 0.222041,
+     "distribution": 0.091155
+    }
+   }
+  }
+ },
+ "4_d4_within_distribution_othello": {
+  "synthetic": {
+   "n_models": 27,
+   "n_configurations": 9,
+   "given_D1": {
+    "partial": 0.449458,
+    "ci": [
+     -0.22637,
+     0.725635
+    ]
+   },
+   "given_D1_and_architecture": {
+    "partial": 0.316758,
+    "ci": [
+     -0.529384,
+     0.693085
+    ]
+   }
+  },
+  "championship": {
+   "n_models": 27,
+   "n_configurations": 9,
+   "given_D1": {
+    "partial": -0.530214,
+    "ci": [
+     -0.761064,
+     0.19052
+    ]
+   },
+   "given_D1_and_architecture": {
+    "partial": 0.083379,
+    "ci": [
+     -0.363762,
+     0.428843
+    ]
+   }
+  },
+  "mixed": {
+   "n_models": 27,
+   "n_configurations": 9,
+   "given_D1": {
+    "partial": 0.341042,
+    "ci": [
+     -0.220665,
+     0.665858
+    ]
+   },
+   "given_D1_and_architecture": {
+    "partial": 0.120238,
+    "ci": [
+     -0.466105,
+     0.661619
+    ]
+   }
+  }
+ },
+ "5_no_detour_othello": {
+  "fragility_equals_mean_of_drops_max_abs_error": 0.0,
+  "variants_kept": [
+   "after_pass",
+   "cross_distribution/championship",
+   "symmetry/anti_transpose",
+   "symmetry/rot180",
+   "symmetry/transpose"
+  ],
+  "preregistered_rel_frag_v2": {
+   "D1_spearman": {
+    "spearman": 0.150396,
+    "ci": [
+     -0.314766,
+     0.588145
+    ]
+   },
+   "D2": {
+    "partial_spearman_given_D1": 0.031351,
+    "ci": [
+     -0.297389,
+     0.437631
+    ],
+    "adds_to_D1": false
+   },
+   "D3": {
+    "partial_spearman_given_D1": 0.026059,
+    "ci": [
+     -0.372648,
+     0.385616
+    ],
+    "adds_to_D1": false
+   },
+   "D4": {
+    "partial_spearman_given_D1": -0.553568,
+    "ci": [
+     -0.734407,
+     -0.124239
+    ],
+    "adds_to_D1": true
+   },
+   "strongest": "D4",
+   "strongest_minus_others_ci": {
+    "D4-D2": [
+     -1.114494,
+     0.097634
+    ],
+    "D4-D3": [
+     -0.881671,
+     -0.125905
+    ]
+   },
+   "best_predictor": "no single diagnostic wins"
+  },
+  "without_detours": {
+   "D1_spearman": {
+    "spearman": 0.18854,
+    "ci": [
+     -0.266395,
+     0.618002
+    ]
+   },
+   "D2": {
+    "partial_spearman_given_D1": 0.134596,
+    "ci": [
+     -0.186222,
+     0.474724
+    ],
+    "adds_to_D1": false
+   },
+   "D3": {
+    "partial_spearman_given_D1": -0.015631,
+    "ci": [
+     -0.431218,
+     0.357746
+    ],
+    "adds_to_D1": false
+   },
+   "D4": {
+    "partial_spearman_given_D1": -0.680233,
+    "ci": [
+     -0.782571,
+     -0.341325
+    ],
+    "adds_to_D1": true
+   },
+   "strongest": "D4",
+   "strongest_minus_others_ci": {
+    "D4-D2": [
+     -1.20506,
+     -0.248634
+    ],
+    "D4-D3": [
+     -0.957056,
+     -0.159671
+    ]
+   },
+   "best_predictor": "D4"
+  },
+  "spearman_rel_frag_v2_with_without": 0.914386
+ },
+ "6_probe_limits": {
+  "othello": {
+   "n_models": 81,
+   "not_better_than_occupancy": [
+    "othello_lstm_small_synthetic_s0",
+    "othello_lstm_small_synthetic_s1",
+    "othello_lstm_small_synthetic_s2",
+    "othello_lstm_small_championship_s0",
+    "othello_lstm_small_championship_s1",
+    "othello_lstm_small_championship_s2",
+    "othello_lstm_small_mixed_s0",
+    "othello_lstm_small_mixed_s1",
+    "othello_lstm_small_mixed_s2",
+    "othello_lstm_medium_synthetic_s0",
+    "othello_lstm_medium_synthetic_s1",
+    "othello_lstm_medium_synthetic_s2",
+    "othello_lstm_medium_championship_s2",
+    "othello_lstm_medium_mixed_s0",
+    "othello_lstm_medium_mixed_s1",
+    "othello_lstm_medium_mixed_s2"
+   ],
+   "by_arch": {
+    "lstm": {
+     "n": 27,
+     "not_better": 16,
+     "mean_gain": -0.020231
+    },
+    "mamba": {
+     "n": 27,
+     "not_better": 0,
+     "mean_gain": 0.066016
+    },
+    "transformer": {
+     "n": 27,
+     "not_better": 0,
+     "mean_gain": 0.078374
+    }
+   },
+   "by_distribution": {
+    "championship": {
+     "n": 27,
+     "not_better": 4,
+     "mean_gain": 0.039125
+    },
+    "mixed": {
+     "n": 27,
+     "not_better": 6,
+     "mean_gain": 0.041526
+    },
+    "synthetic": {
+     "n": 27,
+     "not_better": 6,
+     "mean_gain": 0.043508
+    }
+   },
+   "count": 16,
+   "mean_gain_over_occupancy": 0.041386
+  },
+  "maps": {
+   "by_arch": {
+    "transformer": {
+     "n": 27,
+     "primary_mean": -0.71792,
+     "primary_min": -0.90579,
+     "primary_max": -0.48338,
+     "n_primary_negative": 27,
+     "secondary_mean": 0.215467,
+     "secondary_min": 0.01952
+    },
+    "lstm": {
+     "n": 24,
+     "primary_mean": 0.037267,
+     "primary_min": -0.046604,
+     "primary_max": 0.185383,
+     "n_primary_negative": 7,
+     "secondary_mean": 0.160726,
+     "secondary_min": 0.02042
+    },
+    "mamba": {
+     "n": 27,
+     "primary_mean": 0.172744,
+     "primary_min": 0.005461,
+     "primary_max": 0.384203,
+     "n_primary_negative": 0,
+     "secondary_mean": 0.292504,
+     "secondary_min": 0.05826
+    }
+   },
+   "H2_primary": {
+    "arch": 0.002684,
+    "scale": 0.222041,
+    "distribution": 0.091155
+   },
+   "H2_secondary": {
+    "arch": 0.787261,
+    "scale": 0.787261,
+    "distribution": 3e-06
+   },
+   "W_primary": [
+    0.544035,
+    0.347608
+   ],
+   "W_secondary": [
+    0.706869,
+    0.399853
+   ],
+   "tau_with_competence_primary": {
+    "D1": 0.970525,
+    "D2": 0.295087,
+    "D3": 0.595504,
+    "D4": 0.246461
+   }
+  }
+ }
+}

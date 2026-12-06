@@ -67,7 +67,7 @@ def h1_figure(domain: str = "othello") -> Path:
 
 
 def headline_figure() -> Path:
-    """Fig. 1: agreement of the four diagnostics (Kendall W with its interval), raw and with competence controlled,
+    """Fig. 1: agreement of the four diagnostics (Kendall W with its interval, chance level 1/4 dashed), raw and with competence controlled,
     on both domains, from each domain's summary.json -> fig/headline_agreement.pdf."""
     fig, ax = plt.subplots(figsize=(3.4, 2.4))
     x = np.arange(2)
@@ -79,6 +79,7 @@ def headline_figure() -> Path:
         ax.bar(x + (k - 0.5) * 0.36, vals, 0.34, yerr=err, capsize=3, color=color, label=label)
         for xi, v in zip(x + (k - 0.5) * 0.36, vals):
             ax.text(xi, v / 2, f"{v:.2f}", ha="center", va="center", fontsize=7, color="white")
+    ax.axhline(0.25, color="0.35", lw=0.9, ls="--", zorder=0, label="chance (1/4)")   # E[W] = 1/m, m = 4 rankings
     ax.set_xticks(x, ["raw scores", "competence controlled"])
     ax.set_ylabel("Kendall W (four diagnostics)")
     ax.set_ylim(0, 1.05)
