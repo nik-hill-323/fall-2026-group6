@@ -87,7 +87,18 @@ def load() -> dict:
         rec[d["model_id"]] = {"n_params": d["n_params"], "final_loss": d["train"]["final_loss"],
                               "competence": d["eval"]["legal_move_rate"]}
     oth = json.loads((ROOT / "results" / "analysis" / "othello" / "summary.json").read_text())["H1"]
-    return {"s": s, "rows": rows, "rec": rec, "oth": oth}
+    rev_path = ROOT / "results" / "analysis" / "exploratory_review.json"   # src/analysis/exploratory_review.py
+    rev = json.loads(rev_path.read_text()) if rev_path.exists() else None
+    return {"s": s, "rows": rows, "rec": rec, "oth": oth, "rev": rev}
+
+
+CHANCE_W = 0.25   # expected Kendall W for m = 4 independent rankings, 1/m
+
+
+def perm_p(D: dict, domain: str, key: str) -> str:
+    """Exploratory permutation p of W (exploratory_review.json), or n/a before that file exists."""
+    rev = D.get("rev")
+    return pval(rev["2_w_chance"][domain][key]["p_permutation"]) if rev else "n/a"
 
 
 def causal_by_arch(rows: list[dict]) -> str:
@@ -170,8 +181,11 @@ def results_md(D: dict) -> str:
     w(f"fragility suite maps-fragility-v1 and the G9 whole route measure), so all three architectures are complete")
     w(f"under G12. {c['admitted']} were admitted; the three seeds of the small LSTM on random walks fall below the 0.50")
     w(f"rule and are reported but left out of H1 to H3. Raw agreement is much weaker than on Othello (Kendall W")
-    w(f"{f(h1['kendall_w'])} against {f(oth['kendall_w'])}), but with competence controlled it is about the same")
-    w(f"({f(h1['kendall_w_residual'])} against {f(oth['kendall_w_residual'])}); D1 again tracks competence")
+    w(f"{f(h1['kendall_w'])} against {f(oth['kendall_w'])}), and D2 and D4 barely track competence (tau "
+      f"{f(h1['tau_with_competence']['D2'])} and {f(h1['tau_with_competence']['D4'])}). With competence controlled W is")
+    w(f"{f(h1['kendall_w_residual'])}, modestly above the {CHANCE_W:.2f} expected by chance (exploratory permutation p "
+      f"{perm_p(D, 'maps', 'competence_controlled')}),")
+    w(f"while Othello's {f(oth['kendall_w_residual'])} is at chance; D1 again tracks competence")
     w(f"(tau {f(h1['tau_with_competence']['D1'])}, so its controlled pairs are not interpretable), and every pair among")
     w(f"D2, D3 and D4 disagrees. The disagreement is systematic by architecture (H2), but the sensitivity analysis with")
     w(f"the secondary D4 number (H6) moves it to training distribution, because the primary D4 score is negative for")
@@ -179,8 +193,8 @@ def results_md(D: dict) -> str:
     w(f"the more competent models lose more under the shifts. D2 adds to D1 under the preregistered rule (partial")
     w(f"{f(h3['D2']['partial_spearman_given_D1'])}), D3 and D4 do not, and no single diagnostic wins. The preregistered")
     w(f"training distribution control (G10) removes the D2 link: within each training distribution D2 no longer adds to")
-    w(f"D1. On both domains, then, agreement runs through competence and the apparent predictor of fragility runs")
-    w(f"through the training data.")
+    w(f"D1. On Othello agreement is competence; on navigation the diagnostics agree weakly even on raw scores; on both,")
+    w(f"the apparent predictor of fragility runs through the training data.")
     w("")
     w("## Zoo and admission")
     w("")
@@ -255,8 +269,8 @@ def results_md(D: dict) -> str:
     w("")
     w(f"**Answer to H1.** On raw scores the diagnostics agree on navigation much less than on Othello (W "
       f"{f(h1['kendall_w'])} against {f(oth['kendall_w'])}),")
-    w(f"but with competence controlled about as much ({f(h1['kendall_w_residual'])} against "
-      f"{f(oth['kendall_w_residual'])}); D1 is again a measure of")
+    w(f"and with competence controlled W is {f(h1['kendall_w_residual'])}, modestly above the chance level of "
+      f"{CHANCE_W:.2f} (Othello {f(oth['kendall_w_residual'])}, at chance); D1 is again a measure of")
     w("competence, and among D2, D3 and D4 every pair disagrees.")
     w("")
     w("## H2: disagreement")
@@ -427,11 +441,12 @@ def paper_tex(D: dict) -> str:
     w(r"hard for every zoo model: on average only " + t(allm["g9_no_illegal"]) + r" of the drives have no illegal top")
     w(r"token, against " + t(min(g9a)) + " to " + t(max(g9a)) + r" for the released anchors.")
     w("")
-    w(r"\textbf{Concordance (H1).} Raw agreement is much weaker than on Othello, but with competence controlled it is")
-    w(r"about the same (Table~\ref{tab:navh1}). W is " + t(h1["kendall_w"]) + " " + tci(h1["kendall_w_ci"]) + r" raw and " +
+    w(r"\textbf{Concordance (H1).} The diagnostics agree weakly even on raw scores (Table~\ref{tab:navh1}). W is " +
+      t(h1["kendall_w"]) + " " + tci(h1["kendall_w_ci"]) + r" raw and " +
       t(h1["kendall_w_residual"]) + " " + tci(h1["kendall_w_residual_ci"]))
-    w(r"on ranks with competence removed, against " + t(oth["kendall_w"]) + " " + tci(oth["kendall_w_ci"]) + " and " +
-      t(oth["kendall_w_residual"]) + " " + tci(oth["kendall_w_residual_ci"]) + r" on Othello. Tau with competence is " +
+    w(r"on ranks with competence removed, modestly above the " + f"{CHANCE_W:.2f}" + r" expected by chance (exploratory " +
+      r"permutation $p$ " + perm_p(D, "maps", "competence_controlled").replace("<", "$<$") + r"); on Othello the same values are " +
+      t(oth["kendall_w"]) + " and " + t(oth["kendall_w_residual"]) + r", the second at chance. Tau with competence is " +
       ", ".join(f"{t(h1['tau_with_competence'][d])} for {d}" for d in DIAGS) + r", so the controlled D1")
     w(r"pairs are again not interpretable, and every pair among D2, D3 and D4 disagrees, raw and controlled. On the " +
       f"{a3['n_at_or_above_0.90']}")
@@ -467,7 +482,34 @@ def paper_tex(D: dict) -> str:
     w(r"Amendment 6 sensitivity analysis), architecture is no longer significant (Holm $p$ " + tp(h6f["arch"]["p_holm"]) +
       r") and training data is (Holm $p$ " + tp(h6f["distribution"]["p_holm"]) + r", effect " +
       t(h6f["distribution"]["effect"]) + r"),")
-    w(r"so the architecture effect comes from the negative primary D4 scores of the transformers.")
+    w(r"so the architecture effect comes from the negative primary D4 scores of the transformers")
+    w(r"(Table~\ref{tab:navd4}).")
+    w("")
+    w(r"\begin{table}[t]")
+    w(r"    \centering")
+    w(r"    \caption{Navigation D4, primary (probe selectivity) and secondary (Amendment 6: probe accuracy minus the larger")
+    w(r"    of the start and destination baselines), side by side: mean [range] by architecture, and the H1 and H2 results")
+    w(r"    with each. The primary score decides.}")
+    w(r"    \label{tab:navd4}")
+    w(r"    \footnotesize")
+    w(r"    \setlength{\tabcolsep}{2pt}")
+    w(r"    \begin{tabular}{lrr}")
+    w(r"    \toprule")
+    w(r"    & Primary D4 & Secondary D4 \\")
+    w(r"    \midrule")
+    for a in ARCHS:
+        rs = [r for r in rows if r["admitted"] and r["arch"] == a and r["D4"] is not None]
+        pr, se = [r["D4"] for r in rs], [r["D4_secondary"] for r in rs]
+        w(f"    {ARCH_NAME[a]} ({len(rs)})" + " & " + t(st.mean(pr)) + " [" + t(min(pr)) + ", " + t(max(pr)) + "] & " +
+          t(st.mean(se)) + " [" + t(min(se)) + ", " + t(max(se)) + r"] \\")
+    w(r"    \midrule")
+    w(r"    W, raw & " + t(h1["kendall_w"]) + " & " + t(h6["H1"]["kendall_w"]) + r" \\")
+    w(r"    W, controlled & " + t(h1["kendall_w_residual"]) + " & " + t(h6["H1"]["kendall_w_residual"]) + r" \\")
+    w(r"    H2 architecture, Holm $p$ & " + tp(h2f["arch"]["p_holm"]) + " & " + tp(h6f["arch"]["p_holm"]) + r" \\")
+    w(r"    H2 training data, Holm $p$ & " + tp(h2f["distribution"]["p_holm"]) + " & " + tp(h6f["distribution"]["p_holm"]) + r" \\")
+    w(r"    \bottomrule")
+    w(r"    \end{tabular}")
+    w(r"\end{table}")
     w("")
     w(r"\textbf{Predictive validity (H3).} Relative fragility has mean " + t(fd["mean"]) + r", standard deviation " +
       t(fd["sd"]) + r" and range " + t(fd["min"]) + " to " + t(fd["max"]) + r"; it is")
@@ -566,7 +608,8 @@ def paper_tex(D: dict) -> str:
       t(an["maps_vafa_shortest_paths"]["rel_frag"]) + r" for shortest paths), the same order by")
     w(r"training data as in the zoo (Table~\ref{tab:navanchors}).")
     w("")
-    w(r"\textbf{Answer for navigation.} The diagnostics mostly disagree; D1 again measures competence; the remaining")
+    w(r"\textbf{Answer for navigation.} The diagnostics agree weakly even on raw scores and only modestly above chance")
+    w(r"with competence controlled; D1 again measures competence; the remaining")
     w(r"disagreement depends on architecture through the primary D4 score; and the one diagnostic that adds to D1 in")
     w(r"predicting fragility does so only between training distributions, as the preregistered control shows.")
     return "\n".join(L) + "\n"

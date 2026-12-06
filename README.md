@@ -44,12 +44,12 @@ A model is admitted when its validation legal move rate is at least 0.50. Each d
 | | Othello | Navigation |
 |---|---|---|
 | Kendall W, raw | 0.872 | 0.544 |
-| Kendall W, competence controlled | 0.267 | 0.348 |
+| Kendall W, competence controlled (chance 0.25) | 0.267, at chance | 0.348, modestly above chance |
 | D1 vs competence (tau) | 0.968 | 0.971 |
-| H2 | consistent with noise | systematic by architecture |
-| H3 | D4 adds to D1; an exploratory check shows it is a difference between training distributions | D2 adds to D1; the preregistered training distribution control removes it |
+| H2 | not systematic: about 3 times the seed noise floor, but not explained by architecture, scale or training data | systematic by architecture, through the primary D4 score of transformers |
+| H3 | D4 adds to D1; an exploratory check shows it is mainly a difference between training distributions (no reliable within distribution link) | D2 adds to D1; the preregistered training distribution control removes it |
 
-**In both domains, agreement runs through competence.** The diagnostics agree mainly because better models score higher on all of them. D1 is almost the same quantity as competence. The diagnostics that can be separated from competence do not agree with each other, and no diagnostic predicts fragility among comparable models. A study that reports one diagnostic on models of different quality mostly reports how good the models are.
+**On Othello, agreement is competence: with it controlled, W is at chance (0.25). On navigation, the diagnostics agree weakly even on raw scores.** On both domains D1 is almost the same quantity as competence, the diagnostics that can be separated from competence do not agree with each other, and no diagnostic reliably predicts fragility among comparable models. These results concern our implementations of the four diagnostic families. Exploratory checks requested in the instructor's review of the paper are in `src/analysis/exploratory_review.py` and `results/analysis/exploratory_review.json`.
 
 Full results:
 * Othello: [results/analysis/othello/RESULTS.md](results/analysis/othello/RESULTS.md)
