@@ -27,12 +27,13 @@ from https://www.ieee.org/conferences/publishing/templates.html.
 
 | Version | Folder | Format | Pages |
 |---|---|---|---|
-| Course paper | [`Latex/`](Latex/): `Paper_Temp.tex`, `Paper_Temp.pdf` | IEEEtran journal mode, with authors | 13 |
+| Course paper | [`Latex/`](Latex/): `Paper_Temp.tex`, `Paper_Temp.pdf` | IEEEtran journal mode, with authors | 15 |
 | IJCNN 2027 version | [`IJCNN/`](IJCNN/): `ijcnn2027.tex`, `ijcnn2027.pdf` | IEEEtran conference mode, anonymous for double blind review | 6 |
 
 The IJCNN version is cut from the course paper. Every number in it comes from the course paper or from the result
 files that paper cites, so a number is changed there first. `IJCNN/` builds on its own (`latexmk -pdf ijcnn2027.tex`)
-with its own copy of `references.bib` and, in `IJCNN/Fig/`, copies of the three figures it uses.
+with its own copy of `references.bib` and, in `IJCNN/Fig/`, a copy of the one figure it uses. To stay within 6 pages
+it has one of the six algorithms (the H1 analysis) and no H1 heat maps; the course paper has all of them.
 
 **Course milestone:** the submission confirmation e-mail is due on December 8, 2026 (Final Presentation + Journal
 Submission), so the paper is submitted in the first week of the window, December 1 to 8.
