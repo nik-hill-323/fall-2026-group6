@@ -1,4 +1,23 @@
-## Demo app
+## Demo
+
+Two Streamlit apps. Run from the repo root.
+
+### `simple_app.py`: the final presentation demo (start here)
+
+    streamlit run demo/simple_app.py
+
+Runs from the repo alone: no data download, no checkpoint, no GPU. Three tabs:
+
+| Tab | What it shows |
+|---|---|
+| Othello: one game | One game of random legal moves, move by move: the board, the move list the model sees, the legal next moves. Then each diagnostic on that game (D1 the legal squares, D2 two move orders reaching the same board, D3 the four "is this square mine?" questions, D4 the probe accuracy by layer, fragility the transposed board) with the real scores of any of the 81 zoo models |
+| Navigation: one route | One shortest route on the Manhattan map, step by step: the car, the destination, the legal turns. Then each diagnostic on that route (D2 two routes reaching the same intersection, D3 the three map questions, D4 by layer, fragility a detour) with the real scores of any of the 81 zoo models |
+| Do the tests agree? | Kendall W of D1 to D4, raw and with competence controlled, against the chance level 0.25, on both domains |
+
+Scores are read from `results/`; the game, the route and the true states come from `src/domains/othello.py`,
+`src/domains/maps.py` and the committed map files.
+
+### `app.py`: the full Othello demo (preliminary presentation, October 20)
 
 A Streamlit app that lets you pick any model in the zoo and watch each diagnostic run on it, with
 the metrics next to it. Built for the Preliminary Presentation (October 20) at the instructor's
@@ -32,10 +51,12 @@ model; a tab can be opened from the URL, e.g. `?model=othello_transformer_large_
 The two published Othello GPTs appear in the picker when their weights are under `~/artifacts/othello_gpt_tl`
 (D1 live needs `transformer-lens` for them). The app only reads files; it never writes results.
 
-Status, October 20: every page works on the full scored zoo (81 of 81) and the analysis of #122.
+Status, December 2026: every page works on the full scored Othello zoo (81 of 81). The navigation results are in
+`results/analysis/maps/` and the paper; the app shows the Othello zoo.
 
-The `fig/` folder is for the one minute project video (`demo.gif`) and demo screenshots. Both images in it
-are screenshots of this app, not result figures (the result figures are SVG files in `reports/figures/`):
+The `fig/` folder holds demo screenshots. Both images in it are screenshots of this app, not result figures (the result figures are SVG files in `reports/figures/`):
 
 * `demo_d3_screenshot.jpg`: screenshot of the D3 page ("is this square mine?" on one position)
 * `demo_zoo_board_screenshot.jpg`: screenshot of the Model zoo page (the 81 models as discs, coloured by D1)
+
+The one minute project video is in `presentation/one_minute_video.webm`.

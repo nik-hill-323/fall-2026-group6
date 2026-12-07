@@ -80,6 +80,47 @@ Tested on AWS g5.2xlarge (NVIDIA A10G, 24 GB), Ubuntu 26.04, CUDA 13, Python 3.1
 
 PySR installs a Julia backend the first time it is imported, which takes a few minutes. In any script that uses both, import `pysr` before `torch`.
 
+## Data and models
+
+Nothing below is in git (it is large); every source is a public download or the course S3 bucket. Everything goes
+into `~/artifacts/` (data and published models) and `outputs/` (our zoo checkpoints), outside version control.
+The analysis itself needs none of it: all scores are committed (see [Reproducing the results](#reproducing-the-results)).
+
+**Othello data and Othello GPT** (public, one command):
+
+    bash src/shellscripts/fetch_othello_data.sh
+
+| Source | What | Lands in |
+|---|---|---|
+| Hugging Face `alexandretl/othello` | synthetic games of Li et al. (2023), about 1 GB | `~/artifacts/othello_data/` |
+| Hugging Face `NeelNanda/Othello-GPT-Transformer-Lens` | Othello GPT weights, the two Othello anchors | `~/artifacts/othello_gpt_tl/` |
+| WTHOR archive, ffothello.org | championship games 1977 to 2025 | `~/artifacts/othello_championship/` |
+
+**Navigation data and the Vafa models** (public, from Vafa et al. 2024):
+
+    git clone https://github.com/keyonvafa/world-model-evaluation ~/artifacts/world-model-evaluation
+
+Then, as that repository's README says, download its data and model checkpoints from the two Google Drive links in
+it, and place the three folders (`shortest-paths`, `noisy-shortest-paths`, `random-walks`) in
+`~/artifacts/world-model-evaluation/data/` and `.../ckpts/`. The random walks checkpoint is 17 GB. Then build our
+navigation data and extract the anchor weights:
+
+    python src/domains/maps_build.py splits
+    python src/domains/maps_build.py cache
+    python src/diagnostics/maps_reproduce_vafa.py prepare
+
+**Our zoo checkpoints** (162 models, course S3 bucket `dats-capstone`, needs the GW course AWS access):
+
+    aws sso login --use-device-code
+    aws s3 sync s3://dats-capstone/shared/group6/zoo/ outputs/zoo/                        # Othello
+    aws s3 sync s3://dats-capstone/shared/group6/navigation/zoo/ outputs/zoo/             # navigation
+    aws s3 sync s3://dats-capstone/shared/group6/navigation/pilot/ outputs/pilot/         # navigation pilots
+
+One model: `aws s3 cp s3://dats-capstone/shared/group6/zoo/<model_id>/model.pt outputs/zoo/<model_id>/model.pt`.
+The scoring launchers check each checkpoint's SHA 256 against its training record in `results/zoo_training/`.
+Without bucket access, any model can be retrained from its record with `src/zoo/train.py` (see
+[src/zoo/Readme.md](src/zoo/Readme.md)).
+
 ## Reproducing the results
 
 **Rerun the analysis only.** All scores are committed, so the analysis runs from the repo alone, with no GPU:
@@ -98,45 +139,55 @@ Othello:
 
 Navigation:
 
-    python src/domains/maps_build.py splits                  # after export-map; see src/docs/navigation_design.md
+    python src/domains/maps_build.py splits                  # once, see Data and models
     python src/domains/maps_build.py cache
     bash src/shellscripts/maps_train_slice.sh 1              # slices 1 to 4
     bash src/shellscripts/maps_score_slice.sh 1              # D1 to D4, fragility, G9 whole route measure
 
 Each training record stores the git commit and the SHA 256 hash of its checkpoint. Scoring refuses a checkpoint whose hash does not match.
 
-**Checkpoints.** Checkpoints are not in git. They are stored in the course S3 bucket (`s3://dats-capstone/shared/group6/`), which needs GW course access. Anyone else can retrain any model from its record in `results/zoo_training/` with the commands above.
+**Checkpoints.** Checkpoints are not in git; see [Data and models](#data-and-models) to download them.
 
 ## Demo
 
-A Streamlit app shows each diagnostic on a chosen model:
+One Othello game and one Manhattan route, with what each diagnostic looks at and the real scores of any zoo
+model. It runs from the repo alone (no data or checkpoints):
 
-    streamlit run demo/app.py
+    streamlit run demo/simple_app.py
+
+The fuller Othello app from the preliminary presentation is `demo/app.py`.
 
 See [demo/Readme.md](demo/Readme.md).
 
 ## Repository map
 
-* `src/domains/` Othello and navigation: rules, data, splits
-* `src/zoo/` model zoo: training and the model registry
-* `src/diagnostics/` D1 to D4
-* `src/fragility/` fragility suites
-* `src/analysis/` H1 to H3 analysis and result reports
-* `src/shellscripts/` training and scoring launchers
-* `src/tests/` tests, run by CI on every PR
-* `src/docs/` design notes, protocols and the [code guide](src/docs/code_guide.md)
-* `results/` every score, training record and analysis output
-* `reports/` proposal, preregistration, LaTeX report and weekly progress reports
-* `research_paper/` paper (LaTeX), target venue IJCNN 2027
-* `presentation/` slides
-* `demo/` Streamlit demo
+Every folder has its own Readme with what is in it and how to run it.
+
+* [`src/`](src/Readme.md) all code:
+  [`domains/`](src/domains/Readme.md) Othello and navigation,
+  [`zoo/`](src/zoo/Readme.md) training and the model registry,
+  [`diagnostics/`](src/diagnostics/Readme.md) D1 to D4,
+  [`fragility/`](src/fragility/Readme.md) fragility suites,
+  [`analysis/`](src/analysis/Readme.md) H1 to H3 and exploratory analyses,
+  [`shellscripts/`](src/shellscripts/Readme.md) download, training and scoring launchers,
+  [`tests/`](src/tests/Readme.md) the test suite (CI on every PR),
+  `component/` results schema and run matrix,
+  `docs/` design notes, protocols and the [code guide](src/docs/code_guide.md)
+* [`results/`](results/Readme.md) every score, training record and analysis output
+* [`reports/`](reports/Readme.md) final report, proposal, preregistration, progress reports, diagrams and figures
+* [`research_paper/`](research_paper/Readme.md) the paper: course version and the 6 page IJCNN 2027 version
+* [`presentation/`](presentation/Readme.md) final and preliminary decks, and the one minute video
+* [`demo/`](demo/Readme.md) Streamlit demo
 
 ## Documents
 
 * Paper: [research_paper/Latex/Paper_Temp.pdf](research_paper/Latex/Paper_Temp.pdf)
 * Paper, IJCNN 2027 version (6 pages, anonymous for review): [research_paper/IJCNN/ijcnn2027.pdf](research_paper/IJCNN/ijcnn2027.pdf)
 * Report: [reports/Latex_report/Sample_Report.pdf](reports/Latex_report/Sample_Report.pdf)
+* Final presentation: [presentation/group6_final_presentation.pdf](presentation/group6_final_presentation.pdf) (and `.pptx`)
+* One minute video: [presentation/one_minute_video.webm](presentation/one_minute_video.webm)
 * Proposal: [reports/proposal.md](reports/proposal.md)
+* Preregistration: [reports/preregistration.md](reports/preregistration.md)
 * Progress reports: [reports/Progress_Report/Progress_Report.md](reports/Progress_Report/Progress_Report.md)
 
 ## Key dates
