@@ -284,11 +284,13 @@ Note: Use Markdown Cheat Sheet download in the directory as needed.
 
 - Action Items:
 
-* [ ] Final presentation delivered
-* [ ] IJCNN 6 page paper submitted; confirmation e-mail received
-* [ ] Recorded video and 1 minute video uploaded
-* [ ] Blackboard uploads
-* [ ] Reply to Instructor Review #11
+* [x] Paper revised after Dr. Jafari's review of the 13 page draft (#222) and sent to him for final review
+* [x] IJCNN 6 page paper submitted and updated from the revised paper (#220, #224); confirmation e-mail sent to Dr. Jafari
+* [x] 1 minute video recorded and added to the repo (#226)
+* [x] Simple demo, a Readme for every folder, data and model downloads (#227)
+* [x] Reply to Instructor Review #11
+
+- Final presentation: December 8, 2026
 ---
 - **_Add Images and Diagrams Using Excalidraw_**
   - Just draw it and then copy as png paster in the editor
